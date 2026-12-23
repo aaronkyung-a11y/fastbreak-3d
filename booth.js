@@ -2,8 +2,24 @@
 // The queue uses wall time, independently of game time and slow motion.
 import {broadcastLine} from './commentary.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const defaults={autoReplay:true,voice:true,captions:true,analysis:true,fx:true,volume:.87};
+export const boothDefaults=Object.freeze({autoReplay:true,voice:true,captions:true,analysis:true,fx:true,volume:.87});
 const key='fastbreak.booth.1';
+// The title and the in-game mixer share one device preference, independent of all saves.
+let temporary;
+export function readBoothSettings(){
+ if(temporary)return {...temporary};
+ const cfg={...boothDefaults};
+ try{
+   const saved=JSON.parse(localStorage.getItem(key));
+   for(const k of Object.keys(cfg))if(typeof saved?.[k]==='boolean'&&k!=='volume')cfg[k]=saved[k];
+   if(Number.isFinite(saved?.volume))cfg.volume=clamp(saved.volume,0,1)
+ }catch{}
+ return cfg
+}
+export function writeBoothSettings(cfg){
+ try{localStorage.setItem(key,JSON.stringify(cfg));temporary=null;return true}
+ catch{temporary={...cfg};return false}
+}
 const speechText=text=>text.replace(/OT(\d+)/g,'연장 $1차').replace(/(\d)Q/g,'$1쿼터')
   .replace(/(\d+)\s*[:–-]\s*(\d+)/g,'$1 대 $2').replace(/·/g,', ').replace(/\s+/g,' ').trim();
 const readTime=text=>clamp(960+text.replace(/\s/g,'').length*82,1650,4700);
@@ -11,8 +27,7 @@ const now=()=>performance.now();
 export class Booth{
  constructor(sound,display,status){
    this.sound=sound;this.display=display;this.status=status;
-   this.cfg={...defaults};
-   try{Object.assign(this.cfg,JSON.parse(localStorage.getItem(key)))}catch{}
+   this.cfg=readBoothSettings();
    this.current=null;this.next=null;this.follow=null;this.lastLow=-Infinity;
    this.voices=[];this.utterance=null;this.serial=0;this.live=false;this.rate=1;
    try{this.engine=globalThis.speechSynthesis}catch{this.engine=null}
@@ -42,12 +57,12 @@ export class Booth{
  get silent(){return this.unavailable||this.noKorean||this.failed}
  get voiced(){return this.cfg.voice&&this.cfg.volume>0&&!this.silent}
  set(k,v){
-   if(!(k in defaults))return;
+   if(!Object.hasOwn(boothDefaults,k))return;
    this.cfg[k]=v;
    if(k==='voice'&&v){this.failed=false;this.probe()}
    if(k==='fx')this.sound.enable(v);
    if(k!=='volume')this.clear();
-   try{localStorage.setItem(key,JSON.stringify(this.cfg))}catch{}
+   writeBoothSettings(this.cfg);
    this.status?.();
  }
  start(g,ctx,rate){

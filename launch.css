@@ -109,3 +109,88 @@
 .team.us{background:linear-gradient(110deg,color-mix(in srgb,var(--team-color) 21%,#0c1119),#141924 80%)}
 .team.us:after{background:var(--team-color)}
 #star .startext em{color:var(--team-color)}
+
+/* Career controls share the title art and remain reachable on short phones. */
+#titleView{min-height:0}
+.startStack{width:clamp(277px,26vw,367px);gap:9px}
+#resumeClub small{margin-left:auto;font-size:clamp(12px,1vw,15px);color:#ffeae3;font-weight:680}
+.launchLinks{display:grid;grid-template-columns:1.38fr 1fr;gap:8px}
+.launchLinks button{height:clamp(43px,5.7dvh,54px);font-size:clamp(14px,1.12vw,16px);border-radius:6px;background:#0b1529c9;border:1px solid #ffffff45;backdrop-filter:blur(10px);font-weight:750}
+.launchLinks button:hover,.saveModal button:hover{background-color:#293851}
+#lobby .launchLinks button svg{width:18px;height:18px;color:#e7ecfa}
+#launchStatus{min-width:0;width:max-content;max-width:92vw;word-break:keep-all}
+.saveModal{color:#fff;width:min(92vw,470px);max-height:91dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #ffffff30;border-radius:16px;background:linear-gradient(135deg,#17243a,#0c1423 80%);box-shadow:0 25px 88px #010612a3;padding:clamp(16px,3.2dvh,26px);word-break:keep-all}
+.saveModal::backdrop{background:#030813c9;backdrop-filter:blur(6px)}
+.saveHead,.saveHead h2,.saveTools,.saveCard,.saveCard b{display:flex;gap:10px;align-items:center}
+.saveHead{justify-content:space-between}
+.saveHead h2{font-weight:900;font-size:clamp(21px,4vw,25px);margin:0;letter-spacing:-.055em}
+.saveHead h2:before{content:"";width:5px;height:.95em;background:var(--orange);transform:skew(-12deg)}
+.saveModal .closeSave{width:39px;height:39px;background:#ffffff11;border-radius:50%;font:400 26px/1 system-ui}
+.saveModal p{margin:12px 0 18px;color:#c2cfe1;font-size:14px;line-height:1.7}
+#savesPanel{width:min(94vw,676px)}
+#savesPanel[open]{display:flex;flex-direction:column;overflow:hidden}
+#savesPanel .saveHead,#savesPanel .saveHint,#fromSaves{flex:none}
+#saveRows{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#saveRows>p{padding:32px 0;text-align:center;border-block:1px solid #fff2}
+#saveRows>section{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:15px 0;border-top:1px solid #fff2}
+.saveCard{gap:14px}
+.saveCard>svg,.saveCard>canvas{flex:none;filter:drop-shadow(0 3px 14px color-mix(in srgb,var(--club-tone) 35%,transparent))}
+.saveCard b{font-size:18px;font-weight:830;line-height:1.4;gap:9px}
+.saveCard em{font-size:12px;padding:2px 6px;color:#e3ecfa;background:#ffffff16;border-radius:4px;font-style:normal}
+.saveCard span,.saveCard small{display:block;color:#e1e8f4;font-size:14px;margin-top:3px;font-variant-numeric:tabular-nums}
+.saveCard small{color:#a7bad4;font-size:12px}
+.saveTools{gap:7px}
+.saveTools button,.saveActions button{font-weight:750;border-radius:7px;background:#ffffff0d;border:1px solid #ffffff2e;height:42px;padding:0 15px;font-size:14px}
+.saveTools .loadCareer{background:#ffffff21;color:#fff}
+.saveTools .eraseCareer,#resetSave{color:#ff9b84}
+#fromSaves{width:100%;height:49px;font-size:17px;margin-top:10px}
+#saveTarget{border-block:1px solid #ffffff26;padding:18px 0;margin-top:16px}
+#savePrompt p{font-size:15px;line-height:1.7}
+.saveActions{display:grid;gap:9px;grid-template-columns:1fr 1fr}
+.saveActions button{height:46px;font-size:15px;padding:0 8px}
+.saveActions #keepSave,.saveActions .danger{border:none;font-weight:800;justify-content:center;background:linear-gradient(110deg,#ff4d2c,#ef361d)}
+.saveActions #keepSave{grid-column:1/-1;height:52px;font-size:17px}
+.saveActions .danger{background:#c43225}
+.confirming .saveActions #cancelSave{grid-column:1;grid-row:1}
+@media(max-width:620px){
+ .saveTools{width:100%}.saveTools button{flex:1;padding:0 8px}.saveTools .loadCareer{flex:1.5}
+ .saveModal .saveHint{margin-bottom:10px;font-size:13px}
+}
+@media(max-aspect-ratio:1/1){
+ .startStack{width:100%;gap:8px}
+ .launchLinks{grid-template-columns:1.36fr 1fr}
+ #titleView{padding-bottom:clamp(30px,5.25dvh,47px)}
+ #titleView h1{font-size:min(27vw,13.5dvh)}
+}
+@media(min-aspect-ratio:1/1) and (max-height:820px){
+ #titleView h1{font-size:min(15.6vw,19dvh)}
+ .openingCopy{margin-top:-3.5dvh}
+}
+@media(orientation:landscape) and (max-height:530px){
+ #titleView{padding-bottom:12px}
+ #titleView h1{font-size:17.4dvh;margin-bottom:.22em}
+ .startStack{width:clamp(254px,34vw,311px);gap:5px}
+ .openingCopy{margin-top:-1dvh}
+ .launchLinks button{height:36px;font-size:13px;gap:5px}
+ #resumeClub small{font-size:11px}
+ .saveModal{max-height:96dvh;padding:12px 18px}
+ .saveHead h2{font-size:20px}.saveModal .closeSave{width:32px;height:32px}
+ .saveModal p,#savePrompt p{font-size:13px;line-height:1.5;margin:8px 0 12px}
+ #saveTarget{padding:9px 0;margin-top:8px}
+ .saveActions{gap:6px}.saveActions button,.saveActions #keepSave,#fromSaves{font-size:14px;height:38px}
+ #saveRows>section{padding:9px 0}
+}
+@media(orientation:landscape) and (max-height:350px){
+ #titleView h1{font-size:15dvh}.proTag{display:none}
+ .startStack{gap:4px}.startStack button{height:32px}
+}
+@media(max-height:575px) and (orientation:portrait){
+ .startStack button{height:39px}.proTag{display:none}
+ #titleView h1{font-size:11dvh}
+}
+@media(max-width:350px){
+ .launchLinks button{font-size:13px;gap:5px}.saveModal .saveHead h2{font-size:19px}
+ .saveActions button{font-size:13px}.saveCard{gap:9px}
+}
+.clubSub .recordTag{color:#fff;border:1px solid #ffffff45;border-radius:4px;padding:1px 6px;font-size:.86em;background:#ffffff0a}
+@media(max-width:730px){.clubSub:has(.recordTag){gap:4px}.clubSub .recordTag{padding:0 3px}}

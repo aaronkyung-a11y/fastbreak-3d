@@ -13,13 +13,13 @@ const metric=(label,val)=>'<span class="clubMetric"><small>'+label+'</small><str
 const badgeSmall=(n)=>n==null?'':badge(n,39);
 const diff=(n)=>n?'<em class="'+(n>0?'pos':'neg')+'">'+(n>0?'+':'')+n+'</em>':'';
 
-export function clubHeader({club,game,started,action,price,tab,opp,quarter,time}){
+export function clubHeader({club,game,started,action,price,tab,opp,quarter,time,recordNumber}){
  const rows=table(club),rank=rows.findIndex(t=>!t.id),us=rows[rank];
  const live=started&&!game.finished,up=incoming(club,game,started);
  const vs=live?opp:up.opp;
  const note=live?(game.breakTime?'쿼터 종료':quarter(game.quarter)+' '+time(game.clock)+' · 일시정지'):'시즌 '+up.season+' · '+up.label;
  const label=live?'경기 복귀':game.finished?seasonOver(club)?'다음 시즌 준비':'다음 경기 준비':'경기장 입장';
- const stats='시즌 '+club.season+'<i></i>'+(us.w+us.l? (rank+1)+'위<i></i>':'')+us.w+'승 '+us.l+'패';
+ const stats=(recordNumber?'<span class="recordTag">기록 '+recordNumber+'</span>':'')+'시즌 '+club.season+'<i></i>'+(us.w+us.l? (rank+1)+'위<i></i>':'')+us.w+'승 '+us.l+'패';
  const menu=[['roster','team','선발 구성'],['practice','speed','훈련'],['scout','scout','스카우트'],['office','coach','구단 운영'],['season','season','시즌 기록']];
  return '<div class="clubHero"><div class="clubInner">'+
   '<div class="clubId">'+badge(0,91)+'<div><strong>'+teams[0].name+'</strong><div class="clubSub">'+stats+'</div></div></div>'+

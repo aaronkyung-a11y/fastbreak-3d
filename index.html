@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="telecast.css">
 <link rel="stylesheet" href="prime.css">
 <link rel="stylesheet" href="launch.css">
+<link rel="stylesheet" href="preferences.css">
 </head>
 <body>
 <section id="lobby" aria-label="시작 화면">
@@ -48,17 +49,39 @@
       <h1 aria-label="FASTBREAK"><span>FAST</span><span>BREAK</span></h1>
       <div class="startStack">
         <button id="resumeClub" class="tipButton" hidden></button>
-        <button id="selectClub" class="tipButton">구단 선택 <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+        <button id="selectClub" class="tipButton">새 게임 <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+        <div class="launchLinks">
+          <button id="manageSaves"><svg viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6"/></svg>저장 데이터 관리</button>
+          <button id="openPreferences"><svg viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.4"/><circle cx="16" cy="17" r="2.4"/></svg>환경설정</button>
+        </div>
       </div>
     </div>
-    <div class="edition"><b>V7.2</b> <i></i> 감독 모드 <span> / </span> 선수 모드</div>
+    <div class="edition"><b>V7.3</b> <i></i> 감독 모드 <span> / </span> 선수 모드</div>
   </div>
   <section id="chooseView" aria-label="구단 선택" hidden>
-    <div class="chooseHead"><button id="toTitle" aria-label="인트로로 돌아가기"><svg viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7"/></svg></button><h2>구단 선택</h2><small>SELECT YOUR TEAM</small></div>
+    <div class="chooseHead"><button id="toTitle" aria-label="인트로로 돌아가기"><svg viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7"/></svg></button><h2>구단 선택</h2><small>NEW GAME</small></div>
     <div id="clubChoices" role="group" aria-label="4개 구단"></div>
     <section id="clubDossier" aria-live="polite"></section>
     <div class="prepareRow"><span id="slotStatus"></span><button id="takeClub" class="tipButton">팀 빌딩으로 <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
   </section>
+  <dialog id="savesPanel" class="saveModal" aria-labelledby="savesHeading">
+    <div class="saveHead"><h2 id="savesHeading">저장 데이터 관리</h2><button class="closeSave" id="closeSaves" aria-label="저장 데이터 관리 닫기">×</button></div>
+    <p class="saveHint">이 브라우저에 저장된 기록입니다. 구단과 번호로 구분해 이어갈 수 있습니다.</p>
+    <div id="saveRows"></div>
+    <button id="fromSaves" class="tipButton">새 게임 <svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+  </dialog>
+  <dialog id="savePrompt" class="saveModal" aria-labelledby="promptTitle" aria-describedby="promptText">
+    <div class="saveHead"><h2 id="promptTitle"></h2><button class="closeSave" aria-label="닫기" id="closePrompt">×</button></div>
+    <div id="saveTarget"></div>
+    <p id="promptText"></p>
+    <div class="saveActions">
+      <button id="keepSave" class="tipButton">기존 기록 유지하고 시작</button>
+      <button id="resetSave">이 기록 초기화</button>
+      <button id="confirmReset" class="danger" hidden>초기화하고 시작</button>
+      <button id="confirmDelete" class="danger" hidden>영구 삭제</button>
+      <button id="cancelSave">취소</button>
+    </div>
+  </dialog>
   <div id="launchStatus" role="status" hidden></div>
   <dialog id="instructions"><div class="instructionHead"><h2></h2><button aria-label="닫기" id="dismissHelp">×</button></div>
     <p></p><div id="copyArea" hidden><input readonly aria-label="게임 주소"><button id="copyGame">링크 복사</button></div>
@@ -66,7 +89,7 @@
 </section>
 <div id="app" inert hidden>
 <header>
- <button id="wordmark" title="인트로로 돌아가기" aria-label="인트로로 돌아가기"><img width="46" height="38" src="brand.svg" alt=""><b>FASTBREAK</b><small>V7.2</small></button>
+ <button id="wordmark" title="인트로로 돌아가기" aria-label="인트로로 돌아가기"><img width="46" height="38" src="brand.svg" alt=""><b>FASTBREAK</b><small>V7.3</small></button>
  <nav aria-label="게임 모드"><button id="matchTab" data-act="court" class="active" aria-current="page"><i data-i="court"></i>경기<i id="pausedLight" hidden></i></button><button id="clubTab" data-act="club"><i data-i="team"></i>팀 빌딩</button></nav>
  <div class="right"><button data-act="replay" id="filmOpen" aria-label="하이라이트 리플레이" title="하이라이트 리플레이"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10a9 9 0 1 1 1.7 7M3 4v6h6"/><path d="m10 9 5.3 3.3L10 15.6z" fill="currentColor" stroke-width="1"/></svg><span>리플레이</span></button><button data-act="lab" id="labOpen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v14H4zM9.8 9l5 3-5 3z"/><path d="M1 9v6M23 9v6"/></svg>기술<span> 시연</span></button><span class="sep"></span><button data-act="sound" id="audio" title="중계와 소리 설정" aria-label="중계와 소리 설정" aria-haspopup="dialog"><i data-i="mute"></i></button><button data-act="full" id="full" title="전체 화면" aria-label="전체 화면"><i data-i="full"></i></button></div>
 </header>

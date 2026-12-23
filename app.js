@@ -1,3 +1,4 @@
+import {career,ChangedRecord} from './careers.js';
 import {walkOn,advanceWalk} from './opening.js';
 import {practiceAction,restorePractice,settlePractice,readiness} from './practice.js';
 import {officeAction,recruitPrice,recordRecruit,settleOffice} from './office.js';
@@ -18,11 +19,10 @@ import {drawCrest} from './arena.js';
 import {CrowdAudio} from './sound.js';
 import {Booth} from './booth.js';
 import {createOutro,stepOutro} from './outro.js';
-import {signature,teams,slotKey,db,positions,attributes,tactics,fresh,opponent,visitors,finish,seasonOver,nextSeason,fixture,table} from './league.js';
+import {signature,teams,db,positions,attributes,tactics,fresh,opponent,visitors,finish,seasonOver,nextSeason,fixture,table} from './league.js';
 import {badge,icon,currency,diagram} from './marks.js';
 const $=id=>document.getElementById(id), money=n=>n.toLocaleString('ko-KR');
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
-const suffix=slotKey(teams[0].key);
 const sound=new CrowdAudio();
 document.querySelectorAll('[data-i]').forEach(el=>{el.outerHTML=icon(el.dataset.i)});
 const portraitIndex=[null,[0,1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7,8],[0,5,6,7,8,1,2,3,4]];
@@ -34,7 +34,8 @@ const portrait=p=>{
  }
  const i=local?+p.id.slice(1):9+(+p.id.slice(1));return '<span class="portrait" style="background-position:'+((i%4)*100/3)+'% '+(Math.floor(i/4)*25)+'%"></span>'};
 const crests=()=>document.querySelectorAll('canvas.crest').forEach(el=>{if(!el.dataset.done){drawCrest(el.getContext('2d'),84,84,164,0);el.dataset.done=1}});
-let old,lastCopy;try{lastCopy=localStorage.getItem(suffix);old=JSON.parse(lastCopy)}catch{}
+const old=career.old;
+let readyToSave=false;
 // Original saves always recorded the broadcast camera, even before a user chose a view.
 const cameras={coach:old?.cameras?.coach??3,player:old?.cameras?.player??(old?.game?.manual?old.cam??0:0)};
 let club=old?.club||fresh(),opp,game,view,playing=false,started=!!old?.started,cam=old?.game?.manual?cameras.player:cameras.coach,speed=old?.speed||1,events=old?.events||[];
@@ -51,8 +52,7 @@ let inClub=false,clubTab=old?.clubTab||'roster',starterSlot=0,reserveId='',slotP
 // A page being backgrounded or closed must not roll back another tab's signing.
 function stale(){
  try{
-   const current=localStorage.getItem(suffix);
-   return !!current && current!==lastCopy
+   return career.stale()
  }catch{return false}
 }
 function refreshClub(){
@@ -61,15 +61,16 @@ function refreshClub(){
 }
 window.addEventListener('pageshow',refreshClub);
 window.addEventListener('focus',refreshClub);
-function save(){
- if(!game||stale())return;
+function save(initial=false){
+ if(!game||(!readyToSave&&!initial))return;
  try{
    const snapshot=watching&&priorManual?{...game,manual:true}:game;
-   const next=JSON.stringify({club,clubTab,game:snapshot,opp,cam,cameras,speed,started,events,zoom,assist});
-   if(next!==lastCopy){
-     localStorage.setItem(suffix,next);lastCopy=next
-   }
- }catch{if(!onceWarned){toast('이 브라우저에서 자동 저장을 사용할 수 없습니다');onceWarned=true}}
+   career.save({club,clubTab,game:snapshot,opp,cam,cameras,speed,started,events,zoom,assist})
+ }catch(err){
+   if(initial)throw err;
+   if(err instanceof ChangedRecord){refreshClub();return}
+   if(!onceWarned){toast('자동 저장에 실패했습니다. 브라우저 저장 공간을 확인하세요.');onceWarned=true}
+ }
 }
 function applyPreparation(){
  if(started||game.finished||game.sheet.locked)return;
@@ -1368,7 +1369,7 @@ export async function boot(){
  // Club management is the lobby, including on a resumed career.
  try{window.history.replaceState(null,'',location.pathname+location.search+'#team')}catch{}
  enterClub('roster',true);
- save();
+ save(true);readyToSave=true;
  requestAnimationFrame(frame);
 }
 
@@ -1470,7 +1471,7 @@ function results(){
  '<div class="row resultbuttons">'+action('stats','','경기 기록','soft')+action(game.finished?'club':'sub','',game.finished?'팀 빌딩':'선수 교체','soft')+action('next','',game.finished?(seasonOver(club)?'다음 시즌':club.round===6?'결승 준비':'다음 경기'):(game.quarter>=4?'연장전 시작':(game.quarter+1)+'쿼터 시작'),'primary')+'</div>'
 }
 function help(){
- return '<div class="guide"><h3>감독 모드</h3><p>공격과 수비 전술을 정하고 경기 시작을 누르세요. 경기 기록의 전술 탭에서 양 팀의 전술 선택 횟수를 볼 수 있습니다. 수비 전술에서 접전 막판 파울 작전을 지정하세요. 경기 중에는 전술을 바꾸거나 교체를 신청할 수 있습니다. 경기 운영 버튼으로 속공·지공·균형을 바로 바꿀 수 있습니다. 속공은 체력 소모가 큽니다. 쿼터가 끝나면 마지막 슛과 선수들이 벤치로 향하는 장면이 이어집니다. 건너뛰기를 누르면 바로 기록을 볼 수 있습니다. 1배속 감독 모드와 몰입 관전에서는 주요 득점 직후 해당 장면이 자동으로 재생됩니다. 블록슛과 스틸은 상단 리플레이 목록에서 볼 수 있습니다. 중계 설정에서 끌 수 있습니다. 리플레이 중 카메라 버튼이나 C 키로 골대 뒤, 코트 바닥, 선수 추적 시점을 선택하세요. 감독 모드에서는 결과 창이 열린 뒤 5초 후 다음 쿼터를 시작합니다. 기록이나 교체를 누르면 자동 진행이 멈춥니다.</p><p>오른쪽 위 돋보기로 화면 배율을 바꿀 수 있습니다. 미니 코트를 누르면 전체 코트를 볼 수 있습니다. 감독 모드는 시네마 시점으로 시작합니다. 카메라 버튼을 누르면 전술, 코트, 중계, 시네마 순으로 바뀝니다. 감독 모드와 선수 모드에서 선택한 시점은 따로 저장됩니다. 전술 시점의 점선은 우리 선수들의 이동 방향입니다. 감독 모드의 시네마 시점에서는 1배속일 때 슛, 강한 몸싸움, 리바운드 순간이 잠시 느려집니다.</p><h3>중계와 소리</h3><p>상단 스피커 버튼에서 한국어 중계, 해설, 자막, 경기장 효과음을 따로 조절할 수 있습니다. 기기의 한국어 음성을 사용합니다. 빠른 배속에서는 중요한 장면을 먼저 전합니다.</p><h3>몰입 관전</h3><p>감독 모드에서 몰입 관전 버튼이나 V를 누르면 1배속 시네마로 경기가 진행됩니다. 코트를 탭하면 조작 버튼을 숨기거나 다시 띄울 수 있습니다. 관전 종료를 누르면 기존 시점과 속도로 돌아갑니다.</p><h3>선수 교체와 작전타임</h3><p>경기 시작 시 출전 명단을 최대 12명으로 확정하며 종료까지 영입할 수 없습니다. 선수 교체에서 교체 신청 후 다음 교체 기회에 실제 교체가 이뤄집니다. 신청은 적용 전 취소할 수 있습니다. 체력 안배나 파울 관리를 선택하면 교체 기회마다 최대 한 명을 자동으로 교체합니다. 직접 신청한 교체가 우선이며 선수 모드에서 조작 중인 선수는 자동 교체에서 제외됩니다. 경기 일시정지는 심판이 경기를 중단한 것으로 보지 않습니다. 작전타임은 전반 2회, 후반 3회 중 4쿼터 마지막 2분에는 최대 2회, 연장마다 1회입니다. 단축 경기이므로 4쿼터와 연장 전체가 마지막 2분에 해당합니다.</p><h3>선수 모드</h3><p>왼쪽 스틱으로 이동하고, 슛을 길게 눌렀다가 초록색 영역 중앙에서 놓으세요. 동료를 누르면 지정 패스, 패스 버튼은 자동으로 동료를 찾습니다. 공이 없을 때는 공을 요청할 수 있습니다. 이동 보조를 켜면 자동으로 수비하고 빈 공간을 찾습니다. 공을 받으면 전술에 따라 드리블합니다. 스틱을 움직이는 순간부터 패스나 슛을 할 때까지 직접 이동합니다.</p><p>수비할 때는 상대가 공을 든 쪽으로 접근해 스틸을 시도하거나 슛에 맞춰 블록하세요. 전환 버튼이나 동료를 누르면 조작할 선수가 바뀝니다. 우리 팀은 중계 시점에서 오른쪽, 세로 화면의 기본 시점에서는 위쪽으로 공격합니다.</p><h3>개인 기술</h3><p>드리블·패스·슛 버튼을 누른 채 밀면 기술이 표시됩니다. 방향을 고른 뒤 손을 떼세요. 슛은 대각선 방향까지 8가지입니다. 선수 모드의 기술표에서 방향과 단축키를 볼 수 있습니다. 기술 시연에서는 경기를 멈추고 원하는 동작을 반복해서 볼 수 있습니다. 경합 탭에서는 돌파할 때의 몸싸움과 박스아웃 후 리바운드를 볼 수 있습니다. 점프슛·페이드어웨이·레이업·덩크·투핸드 덩크는 두 가지 폼을 비교할 수 있습니다. 포즈 보기에서 폼을 바꾸면 같은 시점과 프레임을 유지합니다. 클로즈업을 누르면 선수의 표정과 상체를 가까이서 볼 수 있습니다. 아래 장면 이름을 누르면 해당 자세로 바로 이동합니다. 화면을 끌어 시점을 회전하고 하단 막대나 좌우 방향키로 한 프레임씩 살펴보세요.</p><h3>시그니처와 스페셜</h3><p>팀 빌딩에서 선수의 시그니처를 누르면 영입 전에도 동작을 볼 수 있습니다. 선수 모드에서 공을 잡고 금색 기술 버튼이나 Shift를 누르면 해당 선수의 특기를 시도합니다. 림 근처로 동료가 파고들 때 패스를 대각선 위로 밀면 앨리웁을 시도합니다. 드리블을 대각선 위로 밀면 투핸드 덩크, 대각선 아래로 밀면 스텝백 점퍼입니다. 거리와 남은 공격 시간에 따라 다른 슛으로 바뀔 수 있습니다.</p><h3>하이라이트 리플레이</h3><p>상단 되감기 아이콘에서 직전 플레이와 최근 주요 장면 6개를 볼 수 있습니다. 시점과 재생 속도를 바꾸거나 막대를 끌어 원하는 순간을 찾아보세요. 다시 보는 동안 경기는 멈춥니다. 영상 기록은 새로고침하거나 새 경기를 시작하면 사라집니다.</p><h3>키보드</h3><p>WASD 또는 방향키로 이동합니다. J는 패스와 스틸, K는 슛과 블록, L은 선수 전환, 숫자 1~5는 지정 패스와 선수 선택, 스페이스는 시작과 일시정지, C는 시점 전환, Z는 화면 확대, T는 감독 모드에서 경기 운영 변경, 선수 모드에서 페이드어웨이입니다.</p><h3>시즌과 스카우트</h3><p>한 쿼터는 90초이고 4쿼터 종료 시 동점이면 45초씩 연장합니다. 수비 파울에 따른 자유투는 자동 진행됩니다. 쿼터당 팀 파울 5개째부터 일반 수비 파울도 자유투 2개입니다. 연장은 4쿼터 팀 파울을 이어갑니다. 개인 5반칙은 퇴장입니다. 아웃, 공격자 파울, 트래블링 등은 별도로 판정하지 않습니다. 점수판 아래 막대는 팀 파울입니다. 네 칸이 모두 차면 다음 수비 파울부터 자유투를 줍니다.</p><h3>훈련과 구단 운영</h3><p>팀 빌딩에서 선수별 훈련과 휴식을 정하세요. 훈련으로 오른 능력치는 유지되지만 다음 경기의 시작 체력이 줄어듭니다. 경기마다 한 번씩 훈련할 수 있습니다. 구단 운영에서 코치진과 회복 시설을 강화하거나 스카우트 비용을 낮추고, 스폰서 계약을 선택하세요. 구단 예산은 영입과 시설 투자에 함께 사용됩니다. 선수단이 12명을 넘으면 선발 구성에서 벤치 등록을 바꿀 수 있습니다. 경기 중 팀 빌딩으로 이동하면 시간이 멈추고, 이때 정한 선발은 다음 경기부터 적용됩니다. 코트의 선수 교체는 이번 경기에만 적용됩니다. 경기와 선수단은 이 브라우저에 자동 저장됩니다.</p><small>FASTBREAK 3D v7.2 &nbsp; · &nbsp; '+(view?.accelerated?'WebGL 2':'호환 렌더링')+'</small></div>'
+ return '<div class="guide"><h3>감독 모드</h3><p>공격과 수비 전술을 정하고 경기 시작을 누르세요. 경기 기록의 전술 탭에서 양 팀의 전술 선택 횟수를 볼 수 있습니다. 수비 전술에서 접전 막판 파울 작전을 지정하세요. 경기 중에는 전술을 바꾸거나 교체를 신청할 수 있습니다. 경기 운영 버튼으로 속공·지공·균형을 바로 바꿀 수 있습니다. 속공은 체력 소모가 큽니다. 쿼터가 끝나면 마지막 슛과 선수들이 벤치로 향하는 장면이 이어집니다. 건너뛰기를 누르면 바로 기록을 볼 수 있습니다. 1배속 감독 모드와 몰입 관전에서는 주요 득점 직후 해당 장면이 자동으로 재생됩니다. 블록슛과 스틸은 상단 리플레이 목록에서 볼 수 있습니다. 중계 설정에서 끌 수 있습니다. 리플레이 중 카메라 버튼이나 C 키로 골대 뒤, 코트 바닥, 선수 추적 시점을 선택하세요. 감독 모드에서는 결과 창이 열린 뒤 5초 후 다음 쿼터를 시작합니다. 기록이나 교체를 누르면 자동 진행이 멈춥니다.</p><p>오른쪽 위 돋보기로 화면 배율을 바꿀 수 있습니다. 미니 코트를 누르면 전체 코트를 볼 수 있습니다. 감독 모드는 시네마 시점으로 시작합니다. 카메라 버튼을 누르면 전술, 코트, 중계, 시네마 순으로 바뀝니다. 감독 모드와 선수 모드에서 선택한 시점은 따로 저장됩니다. 전술 시점의 점선은 우리 선수들의 이동 방향입니다. 감독 모드의 시네마 시점에서는 1배속일 때 슛, 강한 몸싸움, 리바운드 순간이 잠시 느려집니다.</p><h3>중계와 소리</h3><p>상단 스피커 버튼에서 한국어 중계, 해설, 자막, 경기장 효과음을 따로 조절할 수 있습니다. 기기의 한국어 음성을 사용합니다. 빠른 배속에서는 중요한 장면을 먼저 전합니다.</p><h3>몰입 관전</h3><p>감독 모드에서 몰입 관전 버튼이나 V를 누르면 1배속 시네마로 경기가 진행됩니다. 코트를 탭하면 조작 버튼을 숨기거나 다시 띄울 수 있습니다. 관전 종료를 누르면 기존 시점과 속도로 돌아갑니다.</p><h3>선수 교체와 작전타임</h3><p>경기 시작 시 출전 명단을 최대 12명으로 확정하며 종료까지 영입할 수 없습니다. 선수 교체에서 교체 신청 후 다음 교체 기회에 실제 교체가 이뤄집니다. 신청은 적용 전 취소할 수 있습니다. 체력 안배나 파울 관리를 선택하면 교체 기회마다 최대 한 명을 자동으로 교체합니다. 직접 신청한 교체가 우선이며 선수 모드에서 조작 중인 선수는 자동 교체에서 제외됩니다. 경기 일시정지는 심판이 경기를 중단한 것으로 보지 않습니다. 작전타임은 전반 2회, 후반 3회 중 4쿼터 마지막 2분에는 최대 2회, 연장마다 1회입니다. 단축 경기이므로 4쿼터와 연장 전체가 마지막 2분에 해당합니다.</p><h3>선수 모드</h3><p>왼쪽 스틱으로 이동하고, 슛을 길게 눌렀다가 초록색 영역 중앙에서 놓으세요. 동료를 누르면 지정 패스, 패스 버튼은 자동으로 동료를 찾습니다. 공이 없을 때는 공을 요청할 수 있습니다. 이동 보조를 켜면 자동으로 수비하고 빈 공간을 찾습니다. 공을 받으면 전술에 따라 드리블합니다. 스틱을 움직이는 순간부터 패스나 슛을 할 때까지 직접 이동합니다.</p><p>수비할 때는 상대가 공을 든 쪽으로 접근해 스틸을 시도하거나 슛에 맞춰 블록하세요. 전환 버튼이나 동료를 누르면 조작할 선수가 바뀝니다. 우리 팀은 중계 시점에서 오른쪽, 세로 화면의 기본 시점에서는 위쪽으로 공격합니다.</p><h3>개인 기술</h3><p>드리블·패스·슛 버튼을 누른 채 밀면 기술이 표시됩니다. 방향을 고른 뒤 손을 떼세요. 슛은 대각선 방향까지 8가지입니다. 선수 모드의 기술표에서 방향과 단축키를 볼 수 있습니다. 기술 시연에서는 경기를 멈추고 원하는 동작을 반복해서 볼 수 있습니다. 경합 탭에서는 돌파할 때의 몸싸움과 박스아웃 후 리바운드를 볼 수 있습니다. 점프슛·페이드어웨이·레이업·덩크·투핸드 덩크는 두 가지 폼을 비교할 수 있습니다. 포즈 보기에서 폼을 바꾸면 같은 시점과 프레임을 유지합니다. 클로즈업을 누르면 선수의 표정과 상체를 가까이서 볼 수 있습니다. 아래 장면 이름을 누르면 해당 자세로 바로 이동합니다. 화면을 끌어 시점을 회전하고 하단 막대나 좌우 방향키로 한 프레임씩 살펴보세요.</p><h3>시그니처와 스페셜</h3><p>팀 빌딩에서 선수의 시그니처를 누르면 영입 전에도 동작을 볼 수 있습니다. 선수 모드에서 공을 잡고 금색 기술 버튼이나 Shift를 누르면 해당 선수의 특기를 시도합니다. 림 근처로 동료가 파고들 때 패스를 대각선 위로 밀면 앨리웁을 시도합니다. 드리블을 대각선 위로 밀면 투핸드 덩크, 대각선 아래로 밀면 스텝백 점퍼입니다. 거리와 남은 공격 시간에 따라 다른 슛으로 바뀔 수 있습니다.</p><h3>하이라이트 리플레이</h3><p>상단 되감기 아이콘에서 직전 플레이와 최근 주요 장면 6개를 볼 수 있습니다. 시점과 재생 속도를 바꾸거나 막대를 끌어 원하는 순간을 찾아보세요. 다시 보는 동안 경기는 멈춥니다. 영상 기록은 새로고침하거나 새 경기를 시작하면 사라집니다.</p><h3>키보드</h3><p>WASD 또는 방향키로 이동합니다. J는 패스와 스틸, K는 슛과 블록, L은 선수 전환, 숫자 1~5는 지정 패스와 선수 선택, 스페이스는 시작과 일시정지, C는 시점 전환, Z는 화면 확대, T는 감독 모드에서 경기 운영 변경, 선수 모드에서 페이드어웨이입니다.</p><h3>시즌과 스카우트</h3><p>한 쿼터는 90초이고 4쿼터 종료 시 동점이면 45초씩 연장합니다. 수비 파울에 따른 자유투는 자동 진행됩니다. 쿼터당 팀 파울 5개째부터 일반 수비 파울도 자유투 2개입니다. 연장은 4쿼터 팀 파울을 이어갑니다. 개인 5반칙은 퇴장입니다. 아웃, 공격자 파울, 트래블링 등은 별도로 판정하지 않습니다. 점수판 아래 막대는 팀 파울입니다. 네 칸이 모두 차면 다음 수비 파울부터 자유투를 줍니다.</p><h3>훈련과 구단 운영</h3><p>팀 빌딩에서 선수별 훈련과 휴식을 정하세요. 훈련으로 오른 능력치는 유지되지만 다음 경기의 시작 체력이 줄어듭니다. 경기마다 한 번씩 훈련할 수 있습니다. 구단 운영에서 코치진과 회복 시설을 강화하거나 스카우트 비용을 낮추고, 스폰서 계약을 선택하세요. 구단 예산은 영입과 시설 투자에 함께 사용됩니다. 선수단이 12명을 넘으면 선발 구성에서 벤치 등록을 바꿀 수 있습니다. 경기 중 팀 빌딩으로 이동하면 시간이 멈추고, 이때 정한 선발은 다음 경기부터 적용됩니다. 코트의 선수 교체는 이번 경기에만 적용됩니다. 경기와 선수단은 이 브라우저에 자동 저장됩니다. 왼쪽 위 로고를 누르면 시작 화면으로 돌아갑니다. 새 게임에서 기존 기록을 유지하면 같은 구단의 시즌을 별도로 시작합니다. 저장 데이터 관리에서 기록별로 이어하기, 초기화, 삭제가 가능합니다.</p><small>FASTBREAK 3D v7.3 &nbsp; · &nbsp; '+(view?.accelerated?'WebGL 2':'호환 렌더링')+'</small></div>'
 }
 function renderPanel(){
  if(panel==='timeout'||$('app').classList.contains('talking'))setTalk(panel==='timeout');
@@ -1596,7 +1597,7 @@ window.addEventListener('popstate',()=>{
 function renderClub(first=false,focus=''){
  const room=$('clubRoom'),body=$('clubBody');
  const y=room.scrollTop,marketY=body.querySelector('.recList')?.scrollTop||0,benchY=body.querySelector('.reserveBoard,.prList')?.scrollTop||0;
- const ctx={club,game,started,opp,quarter,time,tab:clubTab,action,price,ratings,portrait,filter,prospect,showSignature,
+ const ctx={club,game,started,opp,quarter,time,recordNumber:career.number,tab:clubTab,action,price,ratings,portrait,filter,prospect,showSignature,
              slot:starterSlot,chosen:reserveId,undo:undoFive,whole};
  if(first)$('clubHead').innerHTML=clubHeader(ctx);
  body.innerHTML=clubContent(ctx);crests();
@@ -1630,7 +1631,7 @@ function clubAction(a,id){
    const trainingAction=a.startsWith('practice');
    const message=trainingAction?practiceAction(club,game,a,id):officeAction(club,game,a,id);
    applyPreparation();
-   $('clubHead').innerHTML=clubHeader({club,game,started,action,price,tab:clubTab,opp,quarter,time});
+   $('clubHead').innerHTML=clubHeader({club,game,started,action,price,recordNumber:career.number,tab:clubTab,opp,quarter,time});
    renderClub(false,['practicePick','practiceGroup'].includes(a)?'.prPlan':'');
    save();if(message)toast(message);return
  }

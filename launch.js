@@ -1,53 +1,126 @@
-import {franchises,teamFive,db,positions,tactics,slotKey,selectClub} from './league.js';
+import {franchises,teamFive,positions,tactics,selectClub} from './league.js';
 import {crest,icon} from './marks.js';
 import {drawCrest} from './insignia.js';
+import {openPreferences} from './preferences.js';
+import {records,emptySlot,erase,openCareer,ChangedRecord} from './careers.js';
 
-const $=k=>document.getElementById(k),last='fastbreak.lastClub',panel=$('instructions');
-let choice=0,entering=false,offer=null,timer;
-const saveFor=key=>{
- try{
-   const data=JSON.parse(localStorage.getItem(slotKey(key)));
-   if(data?.club?.roster?.length>=5&&(data.club.team??0)===key)return data;
- }catch{}
-};
-const slots=franchises.map(t=>saveFor(t.key));
-try{choice=Number(localStorage.getItem(last))}catch{}
-if(!slots[choice])choice=Math.max(0,slots.findIndex(Boolean));
-const recent=choice;
+const $=k=>document.getElementById(k),panel=$('instructions');
+const manage=$('savesPanel'),promptBox=$('savePrompt'),choices=$('clubChoices');
+let choice=0,entering=false,offer=null,timer,slots=[],recent=null,target=null;
 function report(text,ms=3500){
  const display=$('launchStatus');display.textContent=text;display.hidden=false;
  clearTimeout(timer);if(ms)timer=setTimeout(()=>display.hidden=true,ms)
 }
-function savedLabel(s){
- return '시즌 '+s.club.season+'  ·  '+(s.started&&!s.game?.finished?s.game.quarter+'Q 진행 중':s.club.round+'경기 완료')
+function savedLabel(slot){
+ const s=slot.info;
+ if(!s)return '기록을 읽을 수 없음';
+ return '시즌 '+s.season+'  ·  '+(s.quarter?s.quarter+'Q 진행 중':s.round+'경기 완료')
 }
-if(slots[recent]){
- const button=$('resumeClub');
- button.hidden=false;button.textContent=franchises[recent].short+' 이어하기';
- button.insertAdjacentHTML('beforeend',icon('play',19));
- button.title=savedLabel(slots[recent]);
- $('selectClub').classList.add('another');
- button.onclick=()=>start(recent)
+function drawLogos(root){
+ for(const el of root.querySelectorAll('canvas'))drawCrest(el.getContext('2d'),84,84,164,0)
 }
-const choices=$('clubChoices');
+function refresh(){
+ try{slots=records(localStorage)}
+ catch{report('기록을 읽을 수 없습니다. 브라우저의 사이트 저장 권한을 확인하세요.',0);return false}
+ recent=slots.find(s=>s.info);
+ const btn=$('resumeClub');
+ btn.hidden=!recent;
+ $('selectClub').classList.toggle('another',!!recent);
+ if(recent){
+   btn.textContent=franchises[recent.team].short+' 이어하기';
+   const label=document.createElement('small');
+   label.textContent='기록 '+recent.number+' · 시즌 '+recent.info.season;
+   btn.append(label);btn.insertAdjacentHTML('beforeend',icon('play',17));
+   btn.title=savedLabel(recent)
+ }
+ if(manage.open)renderSaves();
+ if(!$('chooseView').hidden)pick(choice);
+ return true
+}
+function saveCard(slot){
+ const team=franchises[slot.team],s=slot.info,card=document.createElement('div');
+ card.className='saveCard';card.style.setProperty('--club-tone',team.color);
+ card.innerHTML=crest(slot.team,48)+'<div><b>'+team.name+' <em>기록 '+slot.number+'</em></b><span></span><small></small></div>';
+ card.querySelector('span').textContent=savedLabel(slot);
+ if(s){
+   const stamp=s.savedAt?new Date(s.savedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+   card.querySelector('small').textContent='선수 '+s.players+'명 · 예산 '+Number(s.cash).toLocaleString('ko-KR')+(stamp?' · '+stamp:'')
+ }
+ drawLogos(card);return card
+}
+function renderSaves(){
+ const root=$('saveRows');root.replaceChildren();
+ if(!slots.length){
+   const blank=document.createElement('p');
+   blank.textContent='아직 저장된 기록이 없습니다.';root.append(blank)
+ }
+ for(const slot of slots){
+   const row=document.createElement('section'),actions=document.createElement('div');
+   actions.className='saveTools';
+   function add(name,handler,id){
+     const btn=document.createElement('button');
+     btn.textContent=name;btn.className=id;btn.onclick=handler;actions.append(btn)
+   }
+   if(slot.info)add('이어하기',()=>start(slot),'loadCareer');
+   add('초기화',()=>ask(slot,'reset'),'resetCareer');
+   add('삭제',()=>ask(slot,'delete'),'eraseCareer');
+   row.append(saveCard(slot),actions);root.append(row)
+ }
+}
+function ask(slot,mode){
+ target=slot;
+ const choosing=mode==='choose',reset=mode==='reset';
+ $('promptTitle').textContent=choosing?'같은 구단으로 새 게임':reset?'이 기록을 초기화할까요?':'이 기록을 삭제할까요?';
+ $('saveTarget').replaceChildren(saveCard(slot));
+ $('promptText').textContent=choosing?
+   '기존 기록을 유지하면 기록 '+emptySlot(slots,slot.team).number+'에서 시즌 1을 시작합니다. 저장 데이터 관리에서 원하는 기록을 이어갈 수 있습니다.':
+   (reset?'이 기록의 선수단, 훈련, 예산과 경기 결과를 지우고 시즌 1부터 시작합니다.':'선택한 기록의 구단과 경기 데이터가 모두 삭제됩니다.')+' 되돌릴 수 없습니다. 다른 기록은 유지됩니다.';
+ $('keepSave').hidden=$('resetSave').hidden=!choosing;
+ $('confirmReset').hidden=!reset;
+ $('confirmDelete').hidden=mode!=='delete';
+ promptBox.classList.toggle('confirming',!choosing);
+ if(!promptBox.open)promptBox.showModal();
+ (choosing?$('keepSave'):$('cancelSave')).focus({preventScroll:true})
+}
+function closeDialogs(){
+ if(promptBox.open)promptBox.close();
+ if(manage.open)manage.close()
+}
+$('manageSaves').onclick=()=>{
+ if(!refresh())return;
+ manage.querySelector('.saveHint').textContent='이 브라우저에 저장된 기록입니다. 구단과 번호로 구분해 이어갈 수 있습니다.';
+ renderSaves();manage.showModal();$('saveRows').scrollTop=0
+};
+$('closeSaves').onclick=()=>manage.close();
+$('cancelSave').onclick=$('closePrompt').onclick=()=>promptBox.close();
+$('resetSave').onclick=()=>ask(target,'reset');
+$('confirmReset').onclick=()=>start(target,true);
+$('keepSave').onclick=()=>start(emptySlot(slots,target.team));
+$('confirmDelete').onclick=()=>{
+ try{
+   erase(localStorage,target);
+   promptBox.close();refresh();
+   manage.querySelector('.saveHint').textContent=franchises[target.team].name+' 기록 '+target.number+' 삭제 완료'
+ }catch(e){closeDialogs();refresh();report(failure(e))}
+};
+$('openPreferences').onclick=openPreferences;
+$('resumeClub').onclick=()=>{if(recent)start(recent)};
 choices.innerHTML=franchises.map(t=>'<button data-club="'+t.key+'" style="--team:'+t.color+'">'+
  '<i class="checkMark">'+icon('check',16)+'</i>'+crest(t.key,85)+'<b>'+t.name+'</b><small>'+t.city+' '+t.nick+'</small>'+
  '<span>'+tactics.offense[t.style][0]+'</span></button>').join('');
-for(const el of choices.querySelectorAll('canvas'))drawCrest(el.getContext('2d'),84,84,164,0);
+drawLogos(choices);
 function pick(key){
- choice=key;const t=franchises[key],s=slots[key];
+ choice=key;const t=franchises[key];
  $('chooseView').style.setProperty('--team',t.color);
  for(const b of choices.children)b.setAttribute('aria-pressed',String(+b.dataset.club===key));
- selectClub(key);
  const five=teamFive(key);
- const team=s?.club||t;
- const lineup=s?.club.lineup||s?.club.roster;
- const squad=lineup?.slice(0,5).map(id=>db[id])||five;
  const star=five.reduce((p,a)=>a.ovr>p.ovr?a:p);
- $('clubDossier').innerHTML='<div class="identity"><b>'+tactics.offense[team.offense||t.style][0]+' <i>/</i> '+tactics.defense[team.defense||t.def][0]+'</b>'+
- '<p>'+(s?'저장된 선수단과 전술을 이어서 운영합니다.':t.hint)+'</p></div><div class="scoutFive">'+squad.map((p,i)=>
- '<div><small>'+positions[i]+'</small><strong>'+(p?.name||'선발')+'</strong><em class="'+(p?.id===star.id?'best':'')+'">'+(p?.ovr||'—')+'</em></div>').join('')+'</div>';
- $('slotStatus').textContent=s?savedLabel(s):'시즌 1  ·  선수 9명  ·  구단 예산 6,500';
+ $('clubDossier').innerHTML='<div class="identity"><b>'+tactics.offense[t.style][0]+' <i>/</i> '+tactics.defense[t.def][0]+'</b>'+
+ '<p>'+t.hint+'</p></div><div class="scoutFive">'+five.map((p,i)=>
+ '<div><small>'+positions[i]+'</small><strong>'+p.name+'</strong><em class="'+(p.id===star.id?'best':'')+'">'+p.ovr+'</em></div>').join('')+'</div>';
+ const count=slots.filter(s=>s.team===key).length;
+ $('slotStatus').textContent=count?'기존 기록 '+count+'개 · 유지 또는 초기화 선택':'시즌 1  ·  선수 9명  ·  구단 예산 6,500';
+ $('takeClub').firstChild.textContent=count?'새 게임 시작 ':'팀 빌딩으로 '
 }
 function changeScreen(active,track=false){
  $('lobby').classList.toggle('choosing',active);
@@ -56,30 +129,48 @@ function changeScreen(active,track=false){
  if(track)history.pushState({selectTeam:true},'','#clubs')
 }
 choices.onclick=e=>{const b=e.target.closest('[data-club]');if(b&&!entering)pick(+b.dataset.club)};
-$('selectClub').onclick=()=>changeScreen(true,true);
-$('takeClub').onclick=()=>start(choice);
+$('selectClub').onclick=$('fromSaves').onclick=()=>{
+ closeDialogs();if(refresh())changeScreen(true,true)
+};
+$('takeClub').onclick=()=>{
+ if(!refresh())return;
+ const slot=slots.find(s=>s.team===choice);
+ if(slot)ask(slot,'choose');else start(emptySlot(slots,choice))
+};
 $('toTitle').onclick=()=>{if(history.state?.selectTeam)history.back();else changeScreen(false)};
 window.addEventListener('popstate',()=>{if(!entering)changeScreen(location.hash==='#clubs')});
 window.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!entering&&!panel.open&&!$('chooseView').hidden)$('toTitle').click()
+ if(e.key==='Escape'&&!entering&&!document.querySelector('dialog[open]')&&!$('chooseView').hidden)$('toTitle').click()
 });
+window.addEventListener('storage',e=>{if(!entering&&(!e.key||e.key.startsWith('fastbreak.')))refresh()});
+window.addEventListener('pageshow',e=>{if(!entering&&e.persisted)refresh()});
+refresh();choice=recent?.team??0;
 if(location.hash==='#clubs')changeScreen(true);
-async function start(key){
+function failure(e){
+ return e instanceof ChangedRecord?'다른 탭에서 기록이 바뀌었습니다. 다시 선택해 주세요.':
+   e.name==='QuotaExceededError'?'저장 공간이 부족합니다. 기존 기록은 유지됩니다.':
+   e.name==='SecurityError'?'이 브라우저에서 저장을 허용해 주세요.':'기록을 불러오지 못했습니다.'
+}
+async function start(slot,restart=false){
  if(entering)return;
+ closeDialogs();
+ try{openCareer(localStorage,slot,restart)}
+ catch(e){refresh();report(failure(e));return}
  entering=true;$('lobby').setAttribute('aria-busy','true');report('선수단을 준비하고 있습니다',0);
  try{
-   selectClub(key);
+   selectClub(slot.team);
    const {boot}=await import('./app.js');
    $('app').hidden=false;
-   document.documentElement.style.setProperty('--team-color',franchises[key].color);
+   document.documentElement.style.setProperty('--team-color',franchises[slot.team].color);
    await boot();
-   try{localStorage.setItem(last,key)}catch{}
    $('lobby').hidden=true;$('app').inert=false;
-   document.title='FASTBREAK 3D · '+franchises[key].name
+   document.title='FASTBREAK 3D · '+franchises[slot.team].name+' · 기록 '+slot.number
  }catch(e){
-   console.error(e);$('lobby').removeAttribute('aria-busy');
-   $('launchStatus').innerHTML='경기를 불러오지 못했습니다. <button>다시 시도</button>';
-   $('launchStatus').querySelector('button').onclick=()=>location.reload()
+   console.error(e);$('app').hidden=true;
+   $('launchStatus').textContent=failure(e)+' ';
+   const retry=document.createElement('button');retry.textContent='시작 화면으로';
+   retry.onclick=()=>location.replace(location.pathname);$('launchStatus').append(retry);
+   retry.focus()
  }
 }
 function help(title,message,url){
