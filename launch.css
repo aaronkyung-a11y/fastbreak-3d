@@ -1,0 +1,111 @@
+#lobby{position:fixed;inset:0;z-index:99;isolation:isolate;background:#08111d;overflow:hidden;--gut:max(4.4vw,env(safe-area-inset-left),21px);--top:max(4.6dvh,env(safe-area-inset-top),18px);--base:max(4.6dvh,env(safe-area-inset-bottom),18px);display:flex;flex-direction:column;padding:var(--top) var(--gut) var(--base);height:100dvh}
+.poster,.poster:before,.poster:after{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.poster{background:url(launch.webp) 71% 28%/cover no-repeat;animation:reveal .85s cubic-bezier(.18,.66,.18,1)}
+.poster:before,.poster:after{content:""}
+.poster:before{background:linear-gradient(90deg,#050b15b8,transparent 51%),linear-gradient(#04091663,transparent 17%,transparent 63%,#02060dcc)}
+.poster:after{background:linear-gradient(107deg,#040b17f7 25%,#111c31db);opacity:0;transition:opacity .23s}
+.choosing .poster:after{opacity:1}
+@keyframes reveal{from{transform:scale(1.045);filter:brightness(.66)}}
+#lobby svg:not(.i):not([aria-hidden]){width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.lobbyNav,.lobbyMark,.lobbyTools,.proTag,.edition,.prepareRow,.chooseHead,.instructionHead,#copyArea{display:flex;align-items:center}
+.lobbyNav,.prepareRow,.instructionHead{justify-content:space-between}
+.lobbyMark{gap:7px;font:italic 900 clamp(23px,2.1vw,34px)/1 Brand;letter-spacing:-.025em}
+.lobbyMark b{color:#ff5132;font-weight:900}
+.lobbyTools{gap:10px}
+.lobbyTools button,#toTitle,#copyGame{font-size:14px;padding:0 17px;height:43px;background:#080f1fe6;border:1px solid #ffffff50;border-radius:7px;backdrop-filter:blur(9px)}
+.lobbyTools button:hover,#toTitle:hover,#copyGame:hover{background:#293546}
+#titleView{flex:1;position:relative;display:flex;align-items:center;padding-left:3.2vw}
+.openingCopy{position:relative;margin-top:-2vh;animation:rise .56s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.proTag,.edition{gap:12px}
+.proTag{font:750 clamp(12px,1.35vw,19px)/1.2 Display;letter-spacing:.24em;padding-left:.75vw}
+.proTag i{height:3px;width:33px;background:#ff4c2a;transform:skew(-23deg)}
+.proTag span{color:#ff4928}
+#titleView h1{font:italic 900 min(16.1vw,22dvh)/.775 Brand,Impact,sans-serif;letter-spacing:-.035em;transform:rotate(-4deg) skew(-4deg);margin:.106em 0 .31em -.1em;width:max-content;text-shadow:0 .038em .012em #060e19aa;display:grid}
+#titleView h1 span:first-child{color:#fff9ed;margin-left:.12em}
+#titleView h1 span:last-child{color:#ff4626}
+.startStack{width:clamp(228px,25vw,367px);display:grid;gap:11px}
+.tipButton{background:linear-gradient(111deg,#ff4b27 40%,#ed321c);height:clamp(50px,7.5vh,72px);padding:0 clamp(18px,1.9vw,32px);border-radius:5px;display:flex;justify-content:space-between;gap:12px;box-shadow:inset 0 1px 0 #ffb0958a,0 8px 26px #24080440;font-size:clamp(17px,1.58vw,24px);font-weight:850;letter-spacing:-.04em;transition:transform .18s,filter .18s}
+.tipButton:hover{filter:brightness(1.11);transform:translateX(3px)}
+.tipButton.another{background:#0b1529ba;border:1px solid #fff5;box-shadow:none;height:clamp(43px,6.1dvh,59px);font-size:clamp(15px,1.3vw,18px)}
+.edition{position:absolute;bottom:0;color:#cfdaea;font-size:13px;letter-spacing:.005em}
+.edition b{font:750 17px Display;letter-spacing:.04em;color:#fff}
+.edition i{width:1px;height:11px;background:#fff5}.edition span{color:#8592a4}
+#chooseView{margin:auto;width:min(1030px,100%);padding:16px 3px;overflow:auto;scrollbar-width:thin;animation:rise .32s ease-out}
+.chooseHead{gap:16px;margin-bottom:clamp(14px,3.1dvh,30px)}
+.chooseHead h2,.instructionHead h2{font-weight:900;font-size:clamp(26px,3.3vw,44px);letter-spacing:-.055em;margin:0;line-height:1.1}
+.chooseHead small{font:700 15px Display;letter-spacing:.2em;color:#a5b5d0}
+#toTitle{width:42px;height:42px;padding:0}
+#clubChoices{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.3vw,21px)}
+#clubChoices button{position:relative;isolation:isolate;overflow:hidden;flex-direction:column;gap:4px;background:#121c2bea;border:1px solid #ffffff30;border-radius:12px;min-height:clamp(183px,28dvh,286px);padding:14px 6px}
+#clubChoices button:before{position:absolute;inset:0;content:"";background:radial-gradient(ellipse at 50% 21%,var(--team),transparent 73%);opacity:.18;z-index:-1}
+#clubChoices button:hover{background-color:#202e41}
+#clubChoices button[aria-pressed=true]{border-color:var(--team);box-shadow:inset 0 0 0 1.5px var(--team)}
+#clubChoices button[aria-pressed=true]:before{opacity:.48}
+#clubChoices button>svg,#clubChoices .crest{width:clamp(68px,12dvh,127px)!important;height:clamp(68px,12dvh,127px)!important;filter:drop-shadow(0 6px 8px #0004)}
+#clubChoices b{font-size:clamp(18px,2vw,26px);letter-spacing:-.04em;font-weight:900}
+#clubChoices small{font:700 14px Display;letter-spacing:.12em;color:#d0d9e7}
+#clubChoices span{color:var(--team);font-size:14px;margin-top:6px;font-weight:800}
+.checkMark{display:none;position:absolute;top:12px;right:12px;align-items:center;justify-content:center;border-radius:50%;background:var(--team);color:#080b18;width:23px;height:23px}
+[aria-pressed=true] .checkMark{display:flex}
+#clubDossier{display:flex;align-items:center;gap:18px;justify-content:space-between;padding:clamp(15px,2.8dvh,28px) 0;border-bottom:1px solid #fff3}
+.identity b{font-size:clamp(17px,1.6vw,23px);letter-spacing:-.045em}.identity i{color:var(--team);font:italic 800 1.1em Brand;margin:0 4px}
+.identity p{margin:4px 0 0;color:#c4d0df;font-size:14px}
+.scoutFive{display:grid;grid-template-columns:repeat(5,1fr);width:56%}
+.scoutFive div{border-left:1px solid #fff2;display:grid;text-align:center}
+.scoutFive small,.scoutFive em{font:750 15px Display;color:#b4c1d2}
+.scoutFive strong{font-size:clamp(14px,1.4vw,18px);margin:2px 0;white-space:nowrap}.scoutFive em{font-size:20px;color:white}.scoutFive .best{color:var(--team)}
+.prepareRow{padding-top:clamp(14px,2.9dvh,28px);gap:12px}.prepareRow span{font-size:14px;color:#bac7d9}
+#takeClub{width:clamp(220px,24vw,315px);height:clamp(48px,7dvh,63px);font-size:19px}
+#launchStatus{position:absolute;z-index:3;left:50%;bottom:var(--base);transform:translateX(-50%);background:#0d1728f7;border:1px solid #fff3;padding:13px 23px;border-radius:9px;font-size:15px;text-align:center;min-width:max-content}
+#launchStatus button{color:#ff957d;text-decoration:underline;margin-left:8px}
+#lobby[aria-busy=true]>*:not(#launchStatus){pointer-events:none;opacity:.66}
+#instructions{background:#121c2c;border:1px solid #fff3;border-radius:14px;width:min(92vw,440px);color:#fff;padding:24px}
+#instructions::backdrop{background:#020713c9;backdrop-filter:blur(6px)}
+#instructions h2{font-size:23px}#instructions p{color:#cbd8eb;font-size:15px;line-height:1.8;word-break:keep-all}
+#dismissHelp{font-size:26px;width:36px;height:36px}#copyArea{gap:8px}
+#copyArea input{min-width:0;flex:1;background:#080f19;border:1px solid #fff3;font:500 14px system-ui;color:white;padding:10px;border-radius:5px;user-select:text}
+#copyGame{background:#eb4326;padding:0 11px}
+.clubHero{background:linear-gradient(105deg,color-mix(in srgb,var(--team-color) 27%,#0a1020e8),#122038e8 55%,#0d1829f5),url(stands.png) center 65%/cover}
+#wordmark{cursor:pointer}
+@media(max-width:730px),(max-aspect-ratio:4/5){
+ #lobby{--gut:max(16px,env(safe-area-inset-left),4vw);--top:max(2.4dvh,env(safe-area-inset-top),14px);--base:max(2.5dvh,env(safe-area-inset-bottom),14px)}
+ .lobbyTools{gap:6px}.lobbyTools button{padding:0 10px;font-size:13px;height:38px;gap:6px}
+ .lobbyMark img{width:38px}.lobbyMark span{display:none}
+ #lobby svg:not(.i):not([aria-hidden]){width:17px;height:17px}
+ #chooseView{padding:14px 3px}.chooseHead{margin-bottom:14px;gap:11px}.chooseHead small{font-size:12px}
+ #clubChoices{grid-template-columns:1fr 1fr;gap:9px}
+ #clubChoices button{padding:10px 5px;min-height:clamp(120px,19dvh,174px);gap:1px}
+ #clubChoices button>svg,#clubChoices .crest{width:clamp(51px,8.4dvh,78px)!important;height:clamp(51px,8.4dvh,78px)!important}
+ #clubChoices b{font-size:17px}#clubChoices small{font-size:11px}#clubChoices span{font-size:12px;margin-top:2px}
+ .checkMark{width:18px;height:18px;top:8px;right:8px}
+ #clubDossier{display:block;padding:14px 0}.scoutFive{width:100%;margin-top:12px}
+ .scoutFive div:first-child{border:none}.identity p{font-size:13px}.scoutFive strong{font-size:13px}
+ .prepareRow{flex-direction:column;gap:9px;padding-top:12px}.prepareRow span{font-size:13px}#takeClub{width:100%}
+}
+@media(max-aspect-ratio:1/1){
+ .poster{background-position:79% 0;background-size:auto 73%;background-color:#060d17}
+ .poster:before{background:linear-gradient(0deg,#060d17 27%,#03091477 50%,transparent 70%),linear-gradient(#02081382,transparent 18%)}
+ #titleView{align-items:flex-end;padding:0 2.2vw 47px}
+ .openingCopy{width:100%}#titleView h1{font-size:min(27vw,14dvh);margin:.085em 0 .26em}
+ .proTag{font-size:12px;gap:7px;text-shadow:0 2px 4px #000}.startStack{width:100%;gap:8px}
+ .edition{font-size:12px}.tipButton{height:54px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #lobby{--top:max(10px,env(safe-area-inset-top));--base:max(9px,env(safe-area-inset-bottom));--gut:max(3.7vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .lobbyNav{height:34px}.lobbyTools button{height:33px;padding:0 12px;font-size:12px}.lobbyMark{font-size:22px}.lobbyMark img{width:32px}
+ #titleView{padding:0 0 16px 2vw}#titleView h1{font-size:21dvh;margin:.05em 0 .25em}.proTag{font-size:10px;gap:7px}
+ .startStack{gap:6px}.tipButton,.tipButton.another{height:37px;font-size:14px}.edition{font-size:10px;gap:8px}.edition b{font-size:13px}
+ #chooseView{padding:5px 3px}.chooseHead{gap:11px;margin-bottom:8px}.chooseHead h2{font-size:22px}.chooseHead small{font-size:12px}#toTitle{height:30px;width:34px}
+ #clubChoices{grid-template-columns:repeat(4,1fr)}#clubChoices button{min-height:100px;padding:5px;gap:0}
+ #clubChoices button>svg,#clubChoices .crest{width:14dvh!important;height:14dvh!important}
+ #clubChoices span{display:none}#clubChoices b{font-size:16px}#clubChoices small{font-size:11px}
+ #clubDossier{display:flex;padding:8px 0}.identity p{font-size:12px}.identity b{font-size:15px}.scoutFive{margin:0;width:54%}
+ .scoutFive strong{font-size:12px;margin:0}.scoutFive small,.scoutFive em{font-size:13px}
+ .prepareRow{flex-direction:row;padding-top:9px}.prepareRow span{font-size:12px}#takeClub{height:39px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){#lobby *{animation:none!important;transition:none!important}}
+
+.team.us{background:linear-gradient(110deg,color-mix(in srgb,var(--team-color) 21%,#0c1119),#141924 80%)}
+.team.us:after{background:var(--team-color)}
+#star .startext em{color:var(--team-color)}

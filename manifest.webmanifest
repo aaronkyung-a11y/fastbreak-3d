@@ -1,0 +1,20 @@
+{
+ "id": "./",
+ "name": "FASTBREAK 3D · 프로농구 매니저",
+ "short_name": "FASTBREAK",
+ "description": "구단 운영과 팀 빌딩, 5대5 3D 농구 경기",
+ "lang": "ko-KR",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": ["fullscreen","standalone"],
+ "orientation": "any",
+ "background_color": "#08111d",
+ "theme_color": "#090f19",
+ "categories": ["games","sports"],
+ "icons": [
+   {"src":"app-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+   {"src":"app-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+   {"src":"app-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+ ]
+}

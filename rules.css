@@ -1,0 +1,78 @@
+/* The scorer's table and TV graphics share the same four foul indicators. */
+.foulDots{position:absolute;display:flex;gap:3px;bottom:9px;left:50%;transform:translateX(-50%);pointer-events:none}
+.foulDots i{display:block;width:11px;height:3px;border-radius:1px;background:#ffffff3d}
+.foulDots .lit{background:#ffcc59}.foulDots.penalty .lit{background:#ff6640;box-shadow:0 0 6px #f6372085}
+.atLine :is(#manualControls,#star,#comment,#meter){display:none!important}
+#call{position:absolute;display:flex;align-items:center;left:var(--edge);bottom:18px;z-index:3;gap:15px;pointer-events:none;
+ padding:12px 19px 12px 13px;border-radius:8px;background:linear-gradient(108deg,#1f2837fa,#080f1def);
+ border:1px solid #ffffff47;box-shadow:0 5px 17px #0004;font-size:18px;line-height:1.35}
+#callLabel{border-radius:4px;color:#221905;background:#ffce5e;font-size:15px;padding:7px 11px;font-weight:900}
+#callDetail{display:block;color:#c7d2e4;font-size:13px;margin-top:2px}
+#call[hidden],#app.reviewing #call,#app.training #call{display:none!important}
+#utilities #benchKey.reserved,#utilities #benchKey.reserved svg{color:#ffd365}
+#panel.timeout{max-width:510px}
+.ruleInfo{padding:13px 16px;background:#192231;border-left:3px solid #f7c456;border-radius:4px 10px 10px 4px;margin-bottom:16px}
+.ruleInfo .row{gap:5px;flex-wrap:wrap}.ruleInfo b{font-size:16px;color:#fff}
+.ruleInfo p,.ruleInfo p.gold{display:block;font-family:inherit;font-size:13px;font-weight:500;line-height:1.6;margin:5px 0 0;word-break:keep-all}
+.ruleInfo p:not(.gold){color:#c2cddd}
+.ruleInfo p.gold{font-family:inherit}
+.clockRequest,.withdraw{color:#ffd377;padding:6px 10px;border:1px solid #ffc7605c;background:#57463156;border-radius:6px;font-size:13px}
+.clockRequest:hover,.withdraw:hover{background:#86663166}
+.subItem,.timeoutActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.subItem{margin-top:10px;padding-top:9px;border-top:1px solid #ffffff1c;justify-content:space-between}
+.subItem b{font-size:14px;color:#ffda88}
+.timeoutActions .soft{flex:1;white-space:nowrap;justify-content:center;min-height:42px}
+.resumeTime{margin-top:18px;width:100%}
+.card.waitSub:not(.selected){border-color:#ffce6a99;background:#42342580}
+.card.waitSub small:first-of-type{color:#ffd992}.card small.personal{color:#a3b5cb;font-size:12px}
+.card small.personal.risk{color:#ff997c}.card:disabled .personal.risk{color:#ffd3ce}
+.formHint{font-size:13px;color:#adc2d9;margin-top:10px}
+.recLocked{padding:clamp(35px,10vh,120px) 10px;text-align:center;word-break:keep-all}
+.recLocked svg{color:var(--orange)}.recLocked h2{font-size:clamp(19px,2.4vw,26px);margin:13px 0 6px}
+.recLocked p{color:#acb9ce;font-size:15px;line-height:1.6;margin:0 0 24px}
+.recLocked .clubGo{margin:auto}.reserveCard.outside small{color:#ffd180}.reserveAdd{margin-top:10px;width:100%}
+.watching .foulDots{bottom:6px;gap:2px}.watching .foulDots i{width:7px;height:2px}
+@media(max-width:1024px),(max-height:600px){
+ .foulDots{bottom:7px;gap:2px}.foulDots i{width:8px;height:3px}
+ #call{padding:9px 13px;gap:10px;font-size:16px}
+ #callLabel{font-size:14px;padding:6px 9px}
+}
+@media(max-width:850px){
+ .clubMenu .clubInner{gap:0;justify-content:space-between}
+ .clubMenu button{padding-inline:3px;font-size:14px}
+ .foulDots{bottom:6px;gap:2px}.foulDots i{width:8px;height:2px}
+ #call{bottom:10px}
+}
+@media(max-width:680px){
+ .atLine #locator{display:none}
+ #call{max-width:calc(100% - 20px);font-size:14px;left:10px;gap:10px;padding:8px 10px}
+ #callLabel{font-size:12px;flex-shrink:0;padding:6px 8px}
+ #callDetail{font-size:12px}
+ #app.watching:not(.clearCourt) #call{bottom:70px}
+ .ruleInfo{padding:9px 11px;margin-bottom:10px}.ruleInfo b{font-size:14px}
+ .ruleInfo p,.ruleInfo p.gold,.clockRequest,.withdraw{font-size:12px}
+ .starters .card small.personal{font-size:11px}
+ .timeoutActions .soft{font-size:13px;padding:7px 9px}
+}
+@media(max-width:570px){
+ #clubHead .clubMenu button{font-size:13px;flex-direction:column;gap:3px;min-width:52px;height:58px;padding:0}
+ #clubHead .clubMenu svg{width:18px;height:18px}
+ #clubHead .clubMenu .clubInner{width:calc(100% - 22px);justify-content:space-around}
+ .foulDots{left:20px}.them .foulDots{left:auto;right:20px;transform:translateX(50%)}
+ .watching .foulDots{left:50%;right:auto;transform:translateX(-50%)}
+ .foulDots i{width:6px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .foulDots{bottom:5px;gap:2px}.foulDots i{width:6px;height:2px}
+ #call{gap:10px;font-size:14px;padding:6px 9px;bottom:7px}
+ #callDetail{font-size:11px}#callLabel{font-size:12px}
+}
+@media(max-width:350px){#clubHead .clubMenu button{font-size:11px}}
+
+.rotationBar{margin:10px 0 15px}
+.rotationBar>div{display:flex;align-items:center;max-width:455px;gap:3px;background:#0c1320;border-radius:8px;border:1px solid #303e54;padding:3px}
+.rotationBar button{flex:1;color:#aabbd4;font-size:13px;white-space:nowrap;height:33px;justify-content:center;border-radius:5px;padding:0 5px}
+.rotationBar button.on{background:#34445c;color:#fff}
+.rotationBar button:hover{color:#fff}
+.rotationBar small{display:block;word-break:keep-all;line-height:1.55;margin:6px 0;color:#acbcd1;font-size:12px}
+#clubBody .rotHead{font-size:16px;margin-top:20px}

@@ -1,0 +1,105 @@
+/* The replay uses the court renderer with an independent transport. */
+#filmHud,#filmBar,#app.inClub #filmOpen,#app.reviewing>header,#app.reviewing>footer,
+#app.reviewing main>:not(#filmHud,#stage),.reviewing #labels{display:none!important}
+#filmOpen{position:relative;font-size:14px;padding:0 7px;gap:6px;color:#e2e8f3}
+#filmOpen svg{color:#ff845f}
+#filmOpen.ready:after{content:"";width:7px;height:7px;background:#ff5934;position:absolute;top:6px;left:23px;border-radius:50%;box-shadow:0 0 0 2px #0b101a}
+#app.reviewing #filmHud{position:absolute;display:flex!important;inset:0;z-index:4;flex-direction:column;justify-content:space-between;pointer-events:none;padding:var(--edge)}
+#app.reviewing #stage:after{background:linear-gradient(#0307138a 0,transparent 22%,transparent 65%,#040916d9 100%)}
+#app.reviewing #filmBar{display:block!important;flex:none;background:linear-gradient(120deg,#101827,#0b101b);padding:12px var(--edge) 19px;border-top:1px solid #ffffff24}
+.filmTop,.filmCaption,.filmSwitch,.filmRow,#filmStrip{display:flex;align-items:center}
+.filmTop,.filmCaption{justify-content:space-between;gap:10px}
+#filmHud button,.filmSwitch{background:#101827da;pointer-events:auto;border:1px solid #ffffff35;border-radius:9px;box-shadow:0 3px 10px #0c102b16;font-weight:800}
+#filmHud button{height:42px;font-size:15px;padding:0 15px}
+.filmTop strong{font:italic 900 27px/1 Brand;letter-spacing:.025em;text-shadow:0 2px 5px #0006}
+.filmTop strong:before{content:"";display:inline-block;width:6px;height:.74em;margin-right:7px;transform:skewX(-17deg);background:#ff512e;box-shadow:-9px 0 #ff512e}
+#filmStamp{font-size:15px;font-weight:800;letter-spacing:.01em;color:#ffbc9e}
+#filmTitle{display:block;font-size:clamp(25px,2.6vw,45px);font-weight:900;line-height:1.26;letter-spacing:-.065em;word-break:keep-all;text-shadow:0 2px 10px #0007}
+#filmHud .filmSwitch button{background:none;border:none;font:600 29px/1 Display;width:43px;padding:0}
+#filmCounter{font:800 18px Display;white-space:nowrap;letter-spacing:.018em}
+.filmSwitch{align-self:flex-end}
+.filmRow{gap:11px;margin-bottom:10px}
+.filmRow button{height:40px;width:42px;border-radius:50%;background:#222c3d}
+#filmPlay{background:#ff4f2a}
+#filmSpeed{background:none;font:800 21px Display;color:#ff8d63}
+#filmElapsed{font:700 17px Display;letter-spacing:.03em;min-width:80px;text-align:right}
+.filmRail{position:relative;flex:1;height:34px;display:flex;align-items:center;margin:0 5px}
+#filmSeek{appearance:none;accent-color:#ff6036;touch-action:none;width:100%;height:34px;background:linear-gradient(90deg,#ff4b2a var(--pct,0%),#465269 var(--pct,0%)) 0 50%/100% 5px no-repeat;margin:0;cursor:ew-resize}
+#filmSeek::-webkit-slider-thumb{appearance:none;background:#fff;box-shadow:0 0 0 3px #ff4b2a;width:12px;height:12px;border-radius:50%}
+.filmRail i{position:absolute;left:var(--mark);height:9px;width:3px;pointer-events:none;background:#ffdf91;border-radius:2px}
+#filmStrip{gap:9px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-inline:contain;scroll-snap-type:x proximity}
+#filmStrip button{flex:1 0 auto;white-space:nowrap;background:#1a2333;border-radius:8px;border:1px solid #344156;padding:9px 15px;display:grid;justify-items:start;justify-content:start;gap:3px;font-size:14px;scroll-snap-align:start}
+#filmStrip small{color:#aab9cf;font:700 15px Display;letter-spacing:.05em}
+#filmStrip button.active{background:linear-gradient(105deg,#472920,#291d20);border-color:#ff6241}
+#filmStrip .active small{color:#ffa783}
+#filmHud button:hover,#filmStrip button:hover{color:#ffa783}
+.filmResults{display:flex;justify-content:center;margin:10px auto 12px;padding:9px 19px;background:#ff5c3024;color:#ff916e;border-radius:8px;border:1px solid #ff7c534d}
+#sigPlay{position:absolute;right:var(--edge);top:80px;z-index:2;font-size:13px;padding:7px 11px;gap:5px;background:#1d1922dd;border:1px solid #f4c47d99;color:#ffdc9e;border-radius:8px}
+#sigPlay:active{background:#78492a}
+.specialLink{border:1px solid #ffac6255;background:linear-gradient(110deg,#342621,#221c21);color:#ffc494;padding:7px 12px;gap:6px;border-radius:7px;font-size:13px;font-weight:800}
+.specialLink em{font-style:normal;color:#f0ae7f;font-size:12px;margin-right:4px}
+.clubCompare .specialLink{margin-top:11px}
+.recDetail .specialLink{margin:0 auto 10px;display:flex;width:100%}
+.detail .specialLink{margin:10px 0 0}
+#app.training #skillGroup button{padding-inline:12px}
+@media(max-width:1100px){
+ #filmOpen span{display:none}
+ #app.training #skillGroup button{padding-inline:7px}
+}
+@media(max-width:870px){
+ #app>header #wordmark b{display:none}
+ #app.training #skillGroup button{padding-inline:5px}
+ #filmHud button{height:35px;font-size:13px;padding:0 10px;gap:4px}
+ #filmTitle{font-size:21px}#filmStamp{font-size:13px}
+ #filmHud .filmSwitch button{width:30px}
+ #filmCounter{font-size:15px}.filmTop strong{font-size:21px}
+ .filmCaption{gap:7px}
+ #filmOpen{padding:0}
+ #filmOpen.ready:after{left:21px}
+}
+@media(orientation:portrait) and (max-width:680px){
+ #sigPlay{top:117px;right:11px;font-size:12px;padding:5px 10px}
+ #app.training #skillGroup button{font-size:13px;padding-inline:3px}
+ #filmTitle{font-size:19px}
+ #filmStamp{font-size:12px}
+ #filmHud .filmSwitch button{width:26px}
+ #filmHud .filmTop button{padding:0 8px;font-size:12px}
+ #filmHud .filmTop strong{font-size:19px}
+ .filmRow{gap:5px}#filmElapsed{min-width:57px;font-size:13px}
+ .filmRow button{width:34px;height:34px}#filmSpeed{font-size:17px}
+ #filmStrip button{font-size:13px;padding:8px 12px}
+ .clubCompare .specialLink{width:100%}
+}
+@media(orientation:landscape) and (max-height:570px){
+ #sigPlay{top:48px;font-size:11px;padding:4px 8px}
+ #app.training #skillGroup button{font-size:12px;padding-inline:5px}
+ #app.reviewing #filmBar{padding:4px 12px 7px}
+ .filmRow{margin-bottom:4px;gap:7px}.filmRow button{width:32px;height:32px}
+ #filmStrip button{padding:5px 10px;font-size:12px;gap:7px;display:flex}
+ #filmStrip small{font-size:13px}#filmTitle{font-size:19px}
+ #filmHud button{height:32px;font-size:13px}
+}
+@media(max-width:710px) and (orientation:landscape){
+ #app.training #skillGroup button{font-size:11px;padding-inline:3px}
+ #skillChoices button{font-size:11px;white-space:normal;line-height:1.2;word-break:keep-all}
+}
+@media(max-width:370px){
+ #app>header .right{gap:1px}#app>header nav button{min-width:58px}
+ #app.training #skillGroup button{font-size:12px;padding-inline:1px}
+ #app.training #skillChoices button{font-size:12px}
+ #filmTitle{font-size:17px}
+}
+.sigText{font-size:13px;color:#ffbe91;margin:7px 0 3px}
+@media(max-width:530px){
+ #app:not(.inClub)>header{display:flex;gap:3px;justify-content:space-between}
+ #app>header nav{gap:4px}
+ #app>header .right{gap:2px}
+}
+@media(max-width:350px){
+ #app:not(.inClub)>header{padding-inline:6px}
+ #app>header nav button{min-width:50px}
+ #app>header nav button svg{display:none!important}
+ #app>header .right button{min-width:29px}
+}
+#filmHud #filmPoint{position:absolute;top:calc(var(--edge) + 50px);right:var(--edge);font-size:13px;color:#ffda93;border-color:#ffc47380;height:34px;padding:0 12px;gap:5px}
+@media(max-width:870px),(max-height:570px){#filmHud #filmPoint{top:calc(var(--edge) + 42px);height:30px;font-size:12px;padding:0 8px}}

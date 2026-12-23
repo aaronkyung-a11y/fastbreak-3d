@@ -1,0 +1,236 @@
+/* Two destinations share the same narrow top bar. */
+#app>header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:1fr}
+#app>header .right{justify-self:end}
+#app>header nav{display:flex;gap:30px;grid-row:1;grid-column:2;border:0}
+#app>header nav button{min-width:92px;gap:8px;font-size:17px}
+#app>header nav button svg{display:block!important;width:21px}
+#app>header nav button.active{color:white}
+#app>header nav button.active:after{height:3px;bottom:0;background:#ff542f}
+#app>header #labOpen{display:flex;gap:6px;font-size:14px;padding:0 8px;color:#e3e9f3}
+#app>header #labOpen span{display:inline;margin-left:-6px}
+#app>header #labOpen svg{width:18px}
+#app.inClub>main,#app.inClub>footer,#app.inClub>header #labOpen,#app.inClub>header .sep{display:none!important}
+#app.inClub>header nav button#matchTab:after{background:transparent}
+#app.inClub>header nav button#matchTab i{width:7px;height:7px;border-radius:50%;display:block;background:#ffc267}
+#clubRoom{min-height:0;flex:1 1 auto;touch-action:pan-y;overflow:auto;overscroll-behavior:contain;scrollbar-color:#484f61 transparent;scrollbar-width:thin;background:radial-gradient(ellipse at 10% 0%,#151f31,transparent 82%),#0b101a}
+#clubRoom button{font-weight:700}
+.clubInner{width:min(100% - 2 * var(--edge),1250px);margin-inline:auto}
+.clubHero{background:linear-gradient(105deg,#451c1ee0 0%,#362537e8 26%,#162236e8 54%,#0d1829f5),url(stands.png) center 65%/cover;position:relative;isolation:isolate;overflow:hidden}
+.clubHero:after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,#ff412719 0 24%,transparent 24% 24.65%,#ff3f2217 24.65% 25.55%,transparent 25.55%),linear-gradient(90deg,#0a101902,#10172466);z-index:-1}
+.clubHero .clubInner,.clubId,.clubSub,.clubNumbers,.clubMatch,.clubMenu .clubInner,.clubLineHead,.clubLineHead h2,.fiveActions,.clubSectionTitle,.clubSectionTitle h3,.clubStat,.fiveInfo small,.reserveCard small,.clubMetric strong{display:flex;align-items:center}
+.clubHero .clubInner{min-height:123px;gap:clamp(26px,4vw,64px)}
+.clubId{gap:15px}
+.clubId canvas{filter:drop-shadow(0 6px 12px #080a1780)}
+.clubId strong{font-size:clamp(26px,2.35vw,36px);font-weight:900;letter-spacing:-.065em;line-height:1.25;white-space:nowrap}
+.clubSub{gap:8px;font-size:14px;margin-top:5px;color:#f1ced1;white-space:nowrap}
+.clubSub i,.fiveInfo i,.reserveCard i{display:inline-block;width:3px;height:3px;background:currentColor;opacity:.67;border-radius:50%}
+.clubNumbers{gap:clamp(20px,3vw,48px);padding-left:clamp(20px,3.5vw,52px);border-left:1px solid #ffffff2e}
+.clubMetric{display:grid;gap:3px;text-align:left;white-space:nowrap}
+.clubMetric small,.clubMatch small{color:#c3cada;font-size:13px}
+.clubMetric strong,.clubMetric .gold{font:800 27px/1.1 Display,sans-serif;gap:5px;letter-spacing:.01em}
+.clubMetric strong small{font:700 14px K,sans-serif;color:white}
+.clubMetric .gold svg{width:21px;height:21px}
+.clubMatch{gap:13px;margin-left:auto}
+.clubMatch small,.clubMatch b{display:block;white-space:nowrap}
+.clubMatch b{font-size:18px;font-weight:800}
+.clubGo{height:48px;gap:10px;border-radius:9px;color:#fff;background:linear-gradient(115deg,#ff5d39,#ef3716);box-shadow:inset 0 1px #fff4,0 6px 23px #b824121c;padding:0 20px;font-size:16px;transition:.15s}
+.clubMatch .clubGo{margin-left:12px}
+.clubMenu{position:sticky;top:-1px;z-index:4;background:#101623fb;border-bottom:1px solid #ffffff18;box-shadow:0 6px 25px #080b131c}
+.clubMenu .clubInner{gap:28px}
+.clubMenu button{font-size:16px;gap:8px;padding:0 6px;height:54px;color:#a0acc2;position:relative}
+.clubMenu button.on{color:white}
+.clubMenu button.on svg,.hireNow,.clubMenu button:hover{color:#ff7852}
+.clubMenu button.on:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--orange)}
+#clubBody{padding-block:24px 34px}
+.clubLineHead,.clubSectionTitle{justify-content:space-between;gap:8px}
+.clubLineHead{margin:0 0 15px}
+.clubLineHead h2{gap:15px;letter-spacing:-.05em;font-size:24px;line-height:1}
+.clubLineHead h2 span{font:700 16px Display,sans-serif;letter-spacing:.01em;color:#ff906d;background:#ff60321a;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.clubLineHead h2 span b{font-size:21px;margin-left:2px}
+.clubLineHead small{display:block;margin-top:6px;color:#adbbd1}
+.fiveActions{gap:14px}.fiveActions button{height:39px;padding-inline:14px;border-radius:8px;font-size:14px;color:#f0f5fd;background:#202a3b;border:1px solid #39465d}
+.fiveActions .undoFive{background:none;border:none;color:#c1cce0;padding-inline:2px}
+.recommend svg{color:#ff8b65}
+.rosterFive{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.4vw,19px)}
+.fiveCard{min-width:0;width:100%;position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;overflow:hidden;isolation:isolate;border-radius:13px;border:1px solid #37465d;background:#141f31;text-align:left;box-shadow:0 10px 18px #0508113b;transition:border-color .2s}
+.fiveCard .portrait{aspect-ratio:1;width:100%;border-radius:0}
+.fiveCard:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,#0a101c8c 69%,#0c1422f5 89%),linear-gradient(131deg,#050817ee 0%,transparent 39%);z-index:0}
+.fiveGrade,.fiveInfo,.selectedFive{position:absolute;z-index:1}
+.fiveGrade{top:10px;left:14px;font-family:Display,sans-serif;letter-spacing:.02em;text-shadow:0 1px 6px #000c;line-height:1}
+.fiveGrade b{font-size:clamp(29px,2.8vw,42px);display:block}
+.fiveGrade em{font-size:clamp(15px,1.35vw,18px);font-weight:800;color:#ff9e7c;font-style:normal}
+.fiveInfo{bottom:13px;left:16px;right:10px;display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.fiveInfo b{font-size:clamp(17px,1.59vw,22px);font-weight:900}
+.fiveInfo small{color:#bac6d9;gap:7px;font:600 16px Display;letter-spacing:0}
+.selectedFive{top:12px;right:12px;background:var(--orange);border-radius:50%;display:grid;place-items:center;width:24px;height:24px;box-shadow:0 1px 6px #17091170}
+.fiveCard.on{border-color:#ff683f;box-shadow:0 0 0 1px #ff582e,0 9px 24px #c5361817}
+.fiveCard.on:after{background:linear-gradient(180deg,transparent 50%,#2d0f1077 69%,#351512fd 92%),linear-gradient(131deg,#150813eb,transparent 39%)}
+.clubLower{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;margin-top:24px;align-items:start}
+.clubReserve,.clubCompare{min-width:0}
+.clubLower h3{gap:9px;font-size:19px}
+.clubLower h3 small{font-size:14px;font-weight:600}
+.clubSectionTitle{min-height:36px}
+.clubSectionTitle button{font-size:14px;height:36px;gap:6px}
+.averageBtn{color:#a8bada}
+.reserveBoard{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px;max-height:305px;overflow:auto;scrollbar-width:thin}
+.reserveCard{display:flex;align-items:center;justify-content:flex-start;gap:13px;padding:9px 17px 9px 10px;border:1px solid #2e394d;border-radius:11px;background:linear-gradient(111deg,#1e293e,#151d2c);text-align:left;min-width:0}
+.reserveCard b{font-size:16px}.reserveCard small{font-size:13px;gap:6px;color:#a9b9d2}
+.reserveCard strong{margin-left:auto;font:800 26px Display;letter-spacing:0}
+.reserveCard.on{border-color:#ff724f;background:linear-gradient(130deg,#462321,#302027)}
+.clubCompare{background:linear-gradient(125deg,#1b263a,#131d2c 78%);border:1px solid #344059;border-radius:13px;padding:16px 21px 22px;scroll-margin:60px}
+.clubCompare h3 svg{color:#ff8058}
+.clubTip{font-size:13px;color:#b0c0d6;margin-top:3px;word-break:keep-all}
+.clubValues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 22px;margin-top:14px}
+.clubStat{flex-wrap:wrap;gap:4px;font-size:14px;color:#d4dcea}
+.clubStat strong{font:800 20px Display;color:white;letter-spacing:0;margin-left:auto}
+.clubStat em{font:800 16px Display;letter-spacing:0}
+.clubStat div{position:relative;flex-basis:100%;background:#344259;height:5px;border-radius:4px}
+.clubStat i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ff542e,#ff906a)}
+.clubStat s{width:2px;height:9px;position:absolute;top:-2px;background:white;border-radius:1px}
+.confirmFive{margin-top:17px;width:100%;height:41px;font-size:15px}
+@media(hover:hover){
+ #clubRoom button:is(.clubGo,.clubMoney):hover{filter:brightness(1.1)}
+ .reserveCard:hover,.fiveCard:hover,.fiveActions button:hover{border-color:#f88763}
+ .averageBtn:hover,.hireNow:hover{color:white}
+}
+
+#clubHead{display:contents}
+@media(max-width:1000px){
+ .clubHero .clubInner{min-height:102px;gap:22px}
+ .clubId{gap:9px}.clubId canvas{width:69px!important;height:69px!important}
+ .clubNumbers{gap:16px;padding-left:19px}.clubMetric strong,.clubMetric .gold{font-size:23px}
+ .clubMatch{gap:10px}.clubMatch .clubGo{margin-left:2px;font-size:15px;padding-inline:14px}
+ .fiveInfo{flex-direction:column;gap:0;left:11px;bottom:8px}
+ .fiveInfo small{font-size:14px}
+ .fiveGrade{top:6px;left:9px}.selectedFive{right:7px;top:7px;width:20px;height:20px}
+ .reserveCard{padding:8px;gap:8px}.reserveCard .portrait{width:42px}
+ .clubLower{gap:14px;grid-template-columns:1fr 1fr}
+ .clubCompare{padding:12px 14px 17px}
+ .clubValues{gap:12px 15px}
+}
+@media(max-width:890px){
+ .clubNumbers>.clubMetric{display:none}
+ .clubMatch>svg{width:30px}
+ .clubLower{grid-template-columns:1fr}
+ .reserveBoard{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .reserveCard b{font-size:14px}.reserveCard small{font-size:11px}
+ .reserveCard strong{font-size:22px}
+ .reserveCard .portrait{width:35px}
+ .clubCompare{padding:14px 16px}.clubValues{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .clubStat{font-size:13px}.clubStat strong{font-size:17px}
+ #app>header nav{gap:15px}
+ #app>header nav button{font-size:15px;min-width:75px;gap:6px}
+ #app>header #labOpen span{display:none}
+}
+@media(max-width:760px){
+ #app>header nav{gap:8px}
+ #app>header #wordmark b{display:none}
+ #app>header .right{gap:4px}
+ #app>header #labOpen{padding:0;font-size:13px}
+ .clubHero .clubInner{display:grid;grid-template-columns:1fr auto;gap:10px;min-height:0;padding-block:14px}
+ .clubId strong{font-size:24px}
+ .clubId canvas{width:60px!important;height:60px!important}
+ .clubNumbers{padding:0;border:0}
+ .clubNumbers>.clubMetric{display:grid}
+ .clubMatch{grid-column:1/-1;margin:0;border-top:1px solid #fff2;padding-top:10px}
+ .clubMatch>svg{height:32px;width:32px}.clubMatch b{font-size:15px}
+ .clubMatch .clubGo{margin-left:auto;font-size:14px;height:41px}
+ .clubMenu .clubInner{justify-content:space-around;gap:0}
+ .clubMenu button{font-size:14px;gap:5px;height:46px;padding:0 5px}
+ .clubMenu svg{width:17px}
+ #clubBody{padding-block:16px 25px}
+ .clubLineHead{margin-bottom:12px}
+ .clubLineHead h2{font-size:19px;gap:7px}.clubLineHead h2 span{padding:3px 6px;font-size:12px}.clubLineHead h2 span b{font-size:16px}
+ .clubLineHead small{font-size:12px}
+ .fiveActions{gap:7px}
+ .fiveActions button{font-size:12px;gap:4px;height:35px;padding-inline:9px}
+ .rosterFive{gap:7px}
+ .fiveGrade b{font-size:23px}.fiveGrade em{font-size:14px}
+ .fiveInfo small{display:none}.fiveInfo b{font-size:15px}
+ .fiveCard{border-radius:9px}
+ .fiveInfo{bottom:4px;left:8px}
+ .clubLower{margin-top:14px}
+ .clubValues{grid-template-columns:repeat(3,1fr)}
+ .reserveBoard{grid-template-columns:repeat(2,minmax(0,1fr));max-height:235px;margin-top:6px}
+ .reserveCard .portrait{width:45px}
+}
+@media(max-width:580px){
+ #app>header{display:flex;justify-content:space-between;gap:0;height:54px;padding:0 10px}
+ #app>header nav button{min-width:68px;gap:4px;font-size:14px;padding:0 3px}
+ #app>header nav button svg{width:17px}
+ #app>header .right{gap:4px}
+ #app>header .right button{min-width:31px}
+ #app>header #labOpen svg{display:none}
+ #app>header .sep{display:none}
+ #app>header #wordmark img{width:33px}
+ #clubRoom{--edge:13px}
+ .clubNumbers>.clubMetric{display:none}
+ .clubId{gap:8px}.clubId strong{font-size:22px}.clubId canvas{width:53px!important;height:53px!important}
+ .clubId .clubSub,.clubMetric small,.clubMatch small{font-size:12px}
+ .clubId .clubSub{margin-top:2px}
+ .clubMetric{gap:1px;justify-items:end}.clubMetric .gold{font-size:21px}
+ .clubHero .clubInner{padding-block:10px;gap:9px}
+ .clubMatch{padding-top:9px;gap:6px}
+ .clubMatch .clubGo{font-size:13px;gap:5px;padding-inline:11px;height:38px}
+ .clubMenu button{font-size:14px;height:44px}
+ .clubLineHead h2{font-size:17px;gap:6px}
+ .clubLineHead small{font-size:11px}
+ .clubLower h3{font-size:16px;gap:5px}.clubLower h3 small,.clubSectionTitle button{font-size:12px}
+ .clubTip{font-size:12px}
+ .clubSectionTitle{min-height:31px}.clubSectionTitle button{height:31px}
+ .rosterFive{gap:5px}
+ .fiveCard{padding-top:23px;border-radius:7px;overflow:hidden;background:#192437}
+ .fiveCard.on{background:#412520}
+ .fiveCard .portrait{aspect-ratio:.92}
+ .fiveCard:after,.fiveCard.on:after,.selectedFive{display:none}
+ .fiveInfo{position:static;align-items:center;padding:5px 1px}
+ .fiveInfo b{font-size:clamp(11px,3.2vw,15px)}
+ .fiveGrade{inset:0 0 auto;height:23px;padding:0 6px;display:flex;align-items:center;justify-content:space-between}
+ .fiveGrade em{font-size:13px}.fiveGrade b{font-size:16px}
+ .clubStat{font-size:12px}.clubStat strong{font-size:18px}.clubStat em{font-size:14px}
+ .clubCompare{padding:11px 13px 15px}
+ .clubValues{gap:11px 15px;margin-top:12px}
+ .reserveBoard{gap:7px;max-height:200px}
+ .reserveCard{padding:7px;gap:8px}.reserveCard .portrait{width:40px}
+ .reserveCard small{gap:4px}
+ .reserveCard b{font-size:14px}
+ .fiveActions button.recommend svg{display:none}
+ .fiveActions button{font-size:12px;padding:0 8px}
+ .fiveActions button.undoFive{font-size:11px;padding:0}
+}
+@media(max-width:375px){
+ #app>header nav button{min-width:56px;padding:0;font-size:14px}
+ #app>header nav button svg{display:none!important}
+ .clubMenu button{font-size:13px}
+ .reserveCard .portrait{width:33px}
+ .reserveCard{gap:6px;padding:6px}
+ .clubValues{gap:9px}.clubStat{font-size:11px}.clubStat strong{font-size:16px}
+ .clubLineHead h2 span{font-size:11px}
+ .fiveActions button{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:570px){
+ #app>header{height:41px}
+ .clubHero .clubInner{display:flex;min-height:74px;padding-block:6px;gap:16px}
+ .clubId canvas{width:51px!important;height:51px!important}
+ .clubId strong{font-size:20px}.clubSub,.clubMetric small,.clubMatch small{font-size:11px}
+ .clubNumbers>.clubMetric{display:none}
+ .clubMatch{margin-left:auto;padding:0;border-top:0}
+ .clubMatch b{font-size:14px}.clubMetric .gold{font-size:20px}
+ .clubMatch .clubGo{font-size:13px;height:38px;padding-inline:12px}
+ .clubMenu button{height:39px;font-size:14px}
+ .clubLineHead h2{font-size:18px}
+ #clubBody{padding-top:11px}
+ .clubLineHead{margin-bottom:10px}
+ .fiveCard .portrait{aspect-ratio:1.15}
+ .clubLineHead small{font-size:11px}
+ .clubLower{margin-top:12px}
+}
+@media(orientation:landscape) and (max-width:720px){
+ .clubMatch>svg{display:none}
+ .clubMatch .clubGo{margin:0}
+ .clubHero .clubInner{gap:10px}
+ .clubId canvas{width:40px!important;height:40px!important}.clubId strong{font-size:17px}
+ .clubMatch .clubGo svg{display:none}
+ .clubNumbers{padding:0;border:none}
+}
+

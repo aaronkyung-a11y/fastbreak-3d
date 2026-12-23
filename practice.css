@@ -1,0 +1,132 @@
+.practicePage{--pr-soft:#adbdd4;--pr-rule:#34425a;--pr-focus:#ff7753;--pr-fresh:#6ee0c2;letter-spacing:-.035em;word-break:keep-all}
+.prHead,.prHead h2,.prStaff,.prGroups,.prHero,.prSquad,.prPreview,.prChange>div,.prBattery{display:flex;align-items:center}
+.prHead{justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:17px}
+.prHead h2{gap:12px;font-size:24px;letter-spacing:-.055em}
+.prHead h2 span{font-size:14px;font-weight:700;color:#ff9979;letter-spacing:-.02em}
+.prHead p,.prStaff,.prTip{font-size:14px;color:var(--pr-soft)}
+.prStaff{gap:8px}.prStaff i{height:13px;border-left:1px solid #657590;margin-inline:6px}
+.prStaff svg{color:#86bffc}
+.prGrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;gap:clamp(14px,2vw,26px)}
+.prPool,.prPlan{min-width:0}
+.prGroups,.prList,.prSkills,.prModes{display:grid;gap:9px}
+.prGroups,.prSkills,.prModes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.prGroups{margin-bottom:11px}
+.prGroup,.prAthlete,.prSkill,.prMode{color:#e7eefa;border-radius:9px;border:1px solid var(--pr-rule);background:#1a2538;min-width:0;line-height:1.32}
+.prGroup{height:41px;font-size:15px}
+.prList{grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;max-height:444px;scrollbar-width:thin;scrollbar-color:#596988 transparent;touch-action:pan-y}
+.prAthlete{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;justify-content:normal;padding:10px 13px 10px 9px;background:linear-gradient(113deg,#202c42,#151e2f)}
+.prAthlete .portrait{width:clamp(46px,4.3vw,62px);border-radius:6px}
+.prAthlete b{font-size:16px}
+.prAthlete small{display:block;color:var(--pr-soft);font-size:13px;margin-top:4px;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.prAthlete.prDone small{color:var(--pr-fresh)}
+.prAthlete>.i{position:absolute;bottom:7px;left:6px;background:#75e5c2;border-radius:50%;color:#12231d;padding:2px}
+.prBattery{flex-direction:column-reverse;align-items:end;gap:4px;font:800 20px/1 Display,system-ui;color:var(--charge);letter-spacing:0}
+.prBattery i,.prSkill i{background:#394761;display:block;overflow:hidden;border-radius:4px;position:relative}
+.prBattery i{width:40px;height:4px}
+.prBattery i b,.prSkill i u,.prSkill i em{background:var(--charge);display:block;height:100%;border-radius:4px}
+.prPlan{background:linear-gradient(120deg,#1a263b,#121c2e 78%);border:1px solid var(--pr-rule);border-radius:14px;padding:20px;scroll-margin-top:67px}
+.prHero{margin:-20px -20px 15px;gap:16px;position:relative;overflow:hidden;border-radius:13px 13px 0 0;isolation:isolate;
+ background:linear-gradient(105deg,#63262fba,#211c2ce6 46%,#18263cec),url(stands.png) center 52%/cover}
+.prHero:before{content:"";position:absolute;right:8%;width:30%;height:100%;transform:skewX(-23deg);background:linear-gradient(90deg,#ff64341c 0 22%,transparent 22% 27%,#ff643411 27% 100%);z-index:-1}
+.prHero>.portrait{width:111px;clip-path:polygon(0 0,100% 0,85% 100%,0 100%);border-radius:0}
+.prSquad{height:111px;padding-left:16px}
+.prSquad .portrait{width:59px;border:2px solid #ffab8e63;border-radius:50%}
+.prSquad .portrait+.portrait{margin-left:-31px}
+.prName h3{font-weight:900;font-size:25px;letter-spacing:-.05em}
+.prName small{display:block;color:#f4d9d4;font-size:14px}
+.prName small:first-child{font:800 16px/1.2 Display,K,sans-serif;letter-spacing:0;color:#ff9978}
+.prOvr{margin-left:auto;margin-right:23px;text-align:right;font:700 16px/1 Display;color:#cdd9ee;letter-spacing:.02em}
+.prOvr b{display:block;font:800 42px/1 Display;color:#fff}
+.prSkill{display:grid;grid-template-columns:1fr auto;align-items:center;justify-items:start;font-size:14px;row-gap:7px;column-gap:4px;padding:11px 13px;background:#222f46}
+.prSkill b{font:800 23px/1 Display;letter-spacing:0}
+.prSkill i{height:5px;width:100%;grid-column:1/-1}
+.prSkill i u{background:#97afce}
+.prSkill.prOn i u{background:linear-gradient(90deg,#f43d20,#ff9263)}
+.prSkill i em{position:absolute;top:0;background:var(--pr-fresh)}
+.prModes{border-top:1px solid #3a4660;margin-top:16px;padding-top:16px}
+.prMode{height:62px;flex-direction:column;gap:3px;font-size:16px;background:#121b2b}
+.prMode small{font-size:13px;color:var(--pr-soft)}
+.prOn{border-color:var(--pr-focus);background:linear-gradient(123deg,#492728,#32212a);color:white}
+.prOn small{color:#ffc6b6}
+.prMode:last-child.prOn{border-color:#52d9bb;background:#13393e}
+.prMode:last-child.prOn small{color:#85efd6}
+.prPreview{font-size:15px;justify-content:center;min-height:82px;gap:8px;color:#d9e4f5;text-align:center}
+.prPreview>.i-check,.prUp{color:var(--pr-fresh)}
+.prChange{flex:1;display:grid;gap:3px;text-align:center}
+.prChange small{font-size:13px;color:var(--pr-soft)}
+.prChange>div{justify-content:center;gap:7px;font:800 22px/1.1 Display;letter-spacing:0}
+.prChange svg,.prChange span{color:#9dabc3}
+.prDown{color:#ff956f}
+.prCommit{width:100%;font-size:16px}
+.prCommit.prRest{background:#66e4c1;color:#0c2226}
+.prCommit:disabled{background:#34425b;color:#e1ebfd;opacity:.8;box-shadow:none}
+.prTip{text-align:center;margin-top:9px;font-size:13px}
+@media(hover:hover){
+ .prGroup:hover,.prAthlete:hover,.prMode:hover,.prSkill:hover{border-color:#ff906f}
+}
+@media(max-width:1070px){
+ .prGrid{grid-template-columns:minmax(310px,1fr) minmax(410px,1.4fr)}
+ .prList{grid-template-columns:1fr;max-height:424px;gap:7px}
+ .prAthlete{padding:6px 12px 6px 7px}
+ .prAthlete .portrait{width:47px}
+ .prPlan{padding:15px}
+ .prHero{margin:-15px -15px 13px}
+ .prHero>.portrait{width:96px}
+ .prSquad{height:96px}
+ .prSkill{padding:10px}
+ .prChange>div{font-size:20px}
+ .prGroup{height:39px}
+}
+@media(max-width:810px){
+ .prGrid{grid-template-columns:1fr;gap:14px}
+ .prHead{margin-bottom:12px;gap:6px}
+ .prHead h2{font-size:20px}
+ .prHead p,.prStaff{font-size:13px}
+ .prList{grid-template-columns:repeat(2,minmax(0,1fr));max-height:202px}
+ .prAthlete{gap:7px;padding-right:9px}
+ .prAthlete b{font-size:15px}
+ .prGroups,.prSkills,.prModes{gap:7px}
+ .prPlan{scroll-margin-top:54px}
+ .prHero{gap:11px}
+ .prName h3{font-size:22px}
+ .prOvr{margin-right:17px}
+ .prBattery{font-size:18px}
+ .prPreview{min-height:69px}
+}
+@media(max-width:520px){
+ .prList{max-height:175px}
+ .prGroup{font-size:14px;height:37px}
+ .prGroups{margin-bottom:8px}
+ .prAthlete{gap:5px;padding:6px}
+ .prAthlete .portrait{width:40px}
+ .prAthlete b{font-size:14px}
+ .prAthlete small{font-size:12px;margin-top:1px}
+ .prBattery{font-size:16px}
+ .prBattery i{width:32px}
+ .prAthlete>.i{left:3px;bottom:4px;width:14px;height:14px}
+ .prPlan{padding:12px}
+ .prHero{margin:-12px -12px 11px}
+ .prHero>.portrait{width:87px}
+ .prSquad{height:87px;padding-left:9px}
+ .prSquad .portrait{width:49px}
+ .prSquad .portrait+.portrait{margin-left:-28px}
+ .prSkill{padding:8px;row-gap:6px}
+ .prSkill b{font-size:20px}
+ .prModes{padding-top:11px;margin-top:11px}
+ .prMode{font-size:15px;height:55px}
+ .prMode small{font-size:12px}
+ .prChange>div{font-size:18px;gap:4px}
+ .prChange svg{width:12px}
+ .prCommit{height:44px;font-size:15px}
+}
+@media(max-width:375px){
+ .prList{gap:5px}
+ .prAthlete{gap:4px;padding:5px}
+ .prAthlete .portrait{width:32px}
+ .prBattery i{width:28px}
+ .prSkill{padding-inline:5px;font-size:13px}
+ .prModes,.prSkills,.prGroups{gap:5px}
+ .prChange>div{font-size:17px;gap:3px}
+ .prOvr{margin-right:10px}
+ .prMode small{font-size:11px}
+}

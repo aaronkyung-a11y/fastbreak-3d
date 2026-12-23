@@ -1,0 +1,107 @@
+/* V5 • director view */
+#watchOpen,#closeShot{position:absolute;display:flex;align-items:center;gap:7px;right:var(--edge);pointer-events:auto;
+  background:#0b1221e8;color:#fff6f0;border:1px solid #ffffff4d;box-shadow:0 4px 14px #0002;
+  font-size:14px;font-weight:800;letter-spacing:-.035em;border-radius:9px;z-index:2;height:37px;padding:0 13px}
+#watchOpen{top:81px}
+#watchOpen svg{color:#ff815a}
+#closeShot{top:calc(var(--edge) + 52px)}
+#watchOpen:hover,#closeShot:hover,#closeShot[aria-pressed=true]{border-color:#ff805d;color:#ffb698}
+#onAir,#app.manual #watchOpen,#app.watching>header,#app.watching>footer,
+#app.watching:not(.reviewing) main>:not(#stage,#scoreboard,#onAir,#broadcast,#call,#loading,#boothLine,#wrap,#insert,#intro),
+#app.watching #labels{display:none!important}
+#app.watching:not(.reviewing) #onAir{display:flex!important;pointer-events:none;position:absolute;inset:0;z-index:4;transition:opacity .25s}
+#app.watching #stage:after{background:linear-gradient(#02081c94,transparent 19%,transparent 82%,#03091ba1),radial-gradient(ellipse at center,transparent 59%,#01071560)}
+#app.watching.clearCourt #onAir{opacity:0}
+#app.watching.clearCourt #onAir:has(button:focus-visible){opacity:1}
+#onAir #stopWatch,.watchTools{position:absolute;pointer-events:auto;display:flex;background:#080e1ed9;border:1px solid #ffffff39;
+  border-radius:11px;align-items:center;right:max(var(--edge),env(safe-area-inset-right));box-shadow:0 3px 11px #0003}
+#app.clearCourt #onAir button,#app.clearCourt #onAir .watchTools{pointer-events:none}
+#onAir #stopWatch{top:var(--edge);padding:0 14px;font-size:14px;font-weight:800;gap:6px}
+.watchTools{bottom:var(--edge);padding:2px;gap:3px}
+#onAir button{min-width:44px;height:41px}
+#watchPlay{background:#f84720;border-radius:8px}
+#onAir button:hover{color:#ffb9a2}
+#app.watching #scoreboard{width:auto;left:max(var(--edge),env(safe-area-inset-left));right:auto;top:var(--edge);
+ transform:none;max-width:none;height:48px;border-radius:7px;overflow:hidden;box-shadow:0 3px 14px #0004}
+.watching #scoreboard .team{width:auto;gap:9px;padding:0 11px}
+.watching #scoreboard .emblem>*{width:32px!important;height:32px!important}
+.watching #scoreboard .club{font-size:15px;line-height:1;white-space:nowrap}
+.watching #scoreboard .team:after{height:3px}
+.watching #scoreboard .score{font-size:30px;margin-bottom:3px;min-width:22px}
+.watching #scoreboard .clock{order:3;gap:9px;padding:0 11px}
+.watching #scoreboard .clock>div{gap:7px;flex-direction:row}
+.watching #timer{font-size:23px;min-width:46px}
+.watching #qtr{font-size:16px}
+.watching #shot{font-size:18px;min-width:27px;padding:3px}
+#app:not(.cinema,.watching) #broadcast,.manual #broadcast,
+#app:has(#broadcast:not([hidden])):is(.cinema,.watching):not(.manual) :is(#star,#comment){display:none}
+#broadcast{position:absolute;bottom:var(--edge);left:max(var(--edge),env(safe-area-inset-left));z-index:2;pointer-events:none;filter:drop-shadow(0 6px 9px #030b204a)}
+.scoringPlay{display:inline-flex;align-items:stretch;position:relative;background:linear-gradient(108deg,#152034 5%,#0b101bf7 68%);
+  color:white;white-space:nowrap;border-left:5px solid var(--accent);min-height:74px;
+  animation:scoreWipe .28s cubic-bezier(.21,.91,.33,1) both;clip-path:polygon(0 0,100% 0,calc(100% - 15px) 100%,0 100%)}
+@keyframes scoreWipe{from{transform:translateX(-13px);opacity:.1;clip-path:polygon(0 0,6% 0,0 100%,0 100%)}}
+.scoringPlay .playMeta,.playShot,.scoringPlay>b{display:flex;align-items:center}
+.playMeta{gap:12px;padding:7px 17px 7px 12px;background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 27%,transparent),transparent)}
+.playMeta strong{font-size:22px;font-weight:900;line-height:1.23}
+.playMeta small{display:block;color:#d6deee;font-size:14px}
+.playMeta span{color:color-mix(in srgb,var(--accent) 62%,white);margin-left:9px;font-size:14px;font-weight:800}
+.playShot{border-left:1px solid #ffffff30;align-self:center;padding:1px 27px 1px 18px;flex-direction:column;font-size:18px;font-weight:900}
+.playShot em{align-self:flex-start;color:#ffdd92;font:800 13px K}
+.scoringPlay>b{position:relative;padding:0 25px 0 9px;isolation:isolate;font:italic 900 46px/.92 Brand;letter-spacing:.01em;text-shadow:0 2px 7px #0003}
+.scoringPlay>b:before{content:"";position:absolute;inset:0 -18px 0 -6px;transform:skewX(-13deg);background:linear-gradient(155deg,var(--accent),color-mix(in srgb,var(--accent) 72%,#12192d));z-index:-1}
+@media(max-width:1160px){#watchOpen{top:68px}}
+@media(max-width:870px),(max-height:570px){
+ #watchOpen{height:33px;top:59px;font-size:13px;padding:0 10px}
+ #app.watching #scoreboard{height:40px}
+ .watching #scoreboard .team{gap:5px;padding:0 7px}
+ .watching #scoreboard .score{font-size:26px;min-width:18px}
+ .watching #scoreboard .emblem>*{width:26px!important;height:26px!important}
+ .watching #scoreboard .club{font-size:13px}
+ .watching #scoreboard .clock{gap:7px;padding:0 7px}
+ .watching #timer{min-width:37px;font-size:20px}
+ .watching #qtr{font-size:15px}
+ #onAir button{min-width:37px;height:36px}
+ #onAir #stopWatch{font-size:13px;padding:0 10px}
+ #closeShot{font-size:13px;top:calc(var(--edge) + 44px);padding:0 10px}
+}
+@media(max-width:740px),(max-height:570px){
+ #broadcast{bottom:13px}
+ .scoringPlay{min-height:55px;border-left-width:3px;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}
+ .playMeta{gap:6px;padding:5px 9px}
+ .playMeta small{font-size:12px}.playMeta strong{font-size:17px}.playMeta span{font-size:12px;margin-left:5px}
+ .playMeta>svg,.playMeta>canvas{width:32px!important;height:32px!important}
+ .playShot{font-size:14px;padding:0 17px 0 9px}
+ .playShot em{font-size:12px}
+ .scoringPlay>b{font-size:34px;padding:0 16px 0 5px}
+}
+@media(max-width:680px) and (orientation:portrait){
+ #watchOpen{top:118px;right:9px;height:32px;padding:0 9px}
+ #app.watching #scoreboard{left:10px;top:11px}
+ #onAir #stopWatch{top:59px;right:10px}
+ .watching #scoreboard .emblem{display:none}
+ #app:has(#broadcast:not([hidden])).cinema:not(.manual) #locator{display:none}
+ #broadcast{left:10px;bottom:12px}
+ #onAir .watchTools{bottom:12px;right:10px}
+ .watching:not(.clearCourt) #broadcast{bottom:68px}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #watchOpen{top:49px;height:29px}
+ #app.watching #scoreboard{top:10px;left:max(12px,env(safe-area-inset-left))}
+ #onAir #stopWatch{top:10px}#closeShot{top:calc(var(--edge) + 39px)}
+}
+@media(max-width:390px){
+ .playMeta>svg,.playMeta>canvas{display:none}
+ #app.watching #scoreboard .clock{gap:4px;padding-inline:5px}
+}
+@media(max-width:350px){.playMeta span,.watching #scoreboard .club{display:none}}
+@media(max-width:1100px){
+ #wordmark{position:relative}
+ #app>header #wordmark small{display:block;font:800 12px/1 Display;margin-left:1px}
+}
+@media(max-width:530px){
+ #app>header #wordmark{display:flex;flex-direction:column;gap:0}
+ #app>header #wordmark img{width:29px}
+ #app>header #wordmark small{margin:1px 0 0}
+}
+@media(max-width:380px){#app>header #wordmark img{width:24px}}
+

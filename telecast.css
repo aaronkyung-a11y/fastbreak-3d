@@ -1,0 +1,70 @@
+/* The replay ribbon is part of the feed, anchored to the court on mobile. */
+#app.cutaway>header,#app.cutaway>footer{pointer-events:none;opacity:.34}
+#app.cutaway main>:not(#stage,#insert,#boothLine),#app.cutaway.watching:not(.reviewing) #onAir,#app.cutaway #labels,
+#app.talking main>:not(#stage),#app.talking.watching:not(.reviewing) #onAir,#app.talking #labels,#app.talking>header,#app.talking>footer{display:none!important}
+#app.cutaway #stage:after{background:linear-gradient(#050b1c9e,transparent 22%,transparent 66%,#04081699)}
+#insert{position:absolute;inset:0;z-index:4;pointer-events:auto;--offset:max(var(--edge),env(safe-area-inset-left))}
+#insert:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg, transparent 25%,#fc5520 25% 31%,#fff2de 31% 31.6%,#131f38 31.6% 49%,transparent 49%);animation:crossCourt .4s cubic-bezier(.37,.26,.34,1) both}
+@keyframes crossCourt{from{transform:translateX(-75%)}to{transform:translateX(90%)}}
+.reelId,#skipInsert{position:absolute;top:var(--offset);height:37px;display:flex;align-items:center;gap:10px;background:#0b1322ee;border:1px solid #ffffff30;border-radius:7px;color:#fff;box-shadow:0 4px 12px #101c3352}
+.reelId{left:var(--offset);padding-right:13px;font:700 17px Display;overflow:hidden;letter-spacing:.03em}
+.reelId b{padding:0 18px 0 12px;background:#e74018;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);font:italic 750 19px/37px Brand;letter-spacing:.04em}
+#skipInsert{right:max(var(--edge),env(safe-area-inset-right));padding:0 12px;font-size:14px}
+.reelBar{position:absolute;left:var(--offset);bottom:var(--edge);width:min(404px,calc(100% - 2 * var(--offset)));display:flex;gap:13px;align-items:center;overflow:hidden;
+ padding:11px 14px 13px;background:linear-gradient(110deg,color-mix(in srgb,var(--club) 28%,#091529),#090e1aeF 50%);border-radius:7px;border-left:4px solid var(--club);box-shadow:0 4px 18px #080d2073;animation:lineUp .25s ease-out}
+.reelBar:after{content:"";position:absolute;bottom:0;left:0;height:3px;width:100%;background:var(--club);transform:scaleX(var(--played));transform-origin:left}
+.reelCopy{flex:1;display:grid;font-size:14px;gap:2px;line-height:1.3;word-break:keep-all}
+.reelCopy small{color:#b9c7df;font:700 13px Display,K;white-space:pre}
+.reelCopy b{font-size:19px;font-weight:900;letter-spacing:-.04em}
+.reelCopy span{font-weight:650;color:#f7fbff}
+#insertCamera{display:grid;justify-items:center;padding:7px 9px;background:#ffffff10;border:1px solid #ffffff2b;border-radius:7px;gap:3px;font-size:13px;min-width:79px}
+#insertCamera:hover,#skipInsert:hover{background:#233650}
+#app.cutaway #boothLine{left:57%;bottom:var(--edge);max-width:calc(100% - 500px);transform:none;right:auto}
+#soundMenu label small{color:#b6c5da;font-size:12px;font-weight:500;margin-left:4px}
+@media(max-width:1120px){
+ #app.cutaway #boothLine{bottom:calc(106px + var(--edge));left:50%;transform:translateX(-50%);max-width:94%}
+}
+@media(max-width:590px),(max-height:560px){
+ #insert{--offset:max(11px,env(safe-area-inset-left))}
+ #app.cutaway #boothLine{bottom:100px}
+ .reelId,#skipInsert{height:32px;font-size:13px}
+ .reelId b{font-size:16px}
+ .reelBar{bottom:11px;padding:8px 10px 10px;gap:9px;width:min(332px,calc(100% - 2 * var(--offset)))}
+ .reelCopy{font-size:12px}.reelCopy b{font-size:16px}.reelCopy small{font-size:12px}
+ #insertCamera{font-size:12px;min-width:67px;padding:5px}
+ .playMeta small{font-size:11px}
+ .scoringPlay{max-width:calc(100vw - 26px)}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #app.cutaway #boothLine{bottom:11px;left:auto;right:12px;transform:none;max-width:calc(100% - 375px)}
+}
+@media(max-width:400px){
+ #reelMark,.playMeta>canvas,.playMeta>svg{display:none}
+ .playMeta{padding:6px 7px}.playShot{font-size:13px}
+ .playMeta small{letter-spacing:-.035em}.playMeta strong{font-size:16px}
+}
+#app.talking{--side:min(438px,42vw);--foot:min(300px,49dvh)}
+#app.talking #stage{width:calc(100% - var(--side))}
+#app.talking #shade{background:none;backdrop-filter:none;place-items:center end}
+#app.talking #panel.timeout{width:var(--side);height:100%;max-height:100%;border:0;border-left:1px solid #ffffff24;border-radius:0;--pad:clamp(13px,2vw,23px);justify-content:center}
+#panel.timeout .head{background:none;border:0;padding-bottom:0}
+#panel.timeout .body{padding-top:12px}
+.talkScore{display:flex;align-items:center;justify-content:space-between;border-block:1px solid #ffffff24;padding:10px 0;margin-bottom:10px}
+.talkScore span{display:flex;align-items:center;gap:10px;font-weight:850;font-size:16px}
+.talkScore b{font:800 32px/1 Display}
+.talkScore small{color:#ff966b;font:700 17px Display}
+@media(max-width:840px),(max-height:540px){
+ .talkScore{padding:6px 0}.talkScore b{font-size:24px}
+ #panel.timeout .head{padding-top:10px}
+ #panel.timeout .ruleInfo{margin-bottom:9px;padding:8px 10px;font-size:14px}
+ #panel.timeout .ruleInfo p{display:none}
+ #panel.timeout .timeoutActions .soft{font-size:13px;padding:5px;min-height:36px}
+ #panel.timeout .timeoutActions svg{display:none}
+ #panel.timeout .resumeTime{min-height:40px;margin-top:10px;font-size:15px}
+}
+@media(orientation:portrait),(max-width:630px){
+ #app.talking #stage{width:100%;height:calc(100% - var(--foot))}
+ #app.talking #shade{place-items:end center}
+ #app.talking #panel.timeout{width:100%;max-width:none;height:var(--foot);border:0;border-top:1px solid #ffffff29}
+}
+@media(prefers-reduced-motion:reduce){#insert:after{display:none}.reelBar{animation:none}}

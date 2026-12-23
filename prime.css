@@ -1,0 +1,64 @@
+/* Starting five */
+#app.opening>header,#app.opening>footer,#app.opening main>:not(#stage,#intro),#app.opening.watching:not(.reviewing) #onAir,#app.opening #labels{display:none!important}
+#intro{position:absolute;inset:0;z-index:5;pointer-events:auto;background:linear-gradient(0deg,#050916ed,transparent 37%),linear-gradient(180deg,#06081673,transparent 17%)}
+#intro button{position:absolute;top:var(--edge);right:var(--edge);border:1px solid #ffffff59;border-radius:8px;background:#050c18c9;font-size:14px;padding:8px 15px}
+#five{position:absolute;bottom:clamp(12px,5vh,65px);left:50%;width:min(92%,798px);transform:translateX(-50%);filter:drop-shadow(0 7px 18px #0006)}
+#five h2{display:flex;align-items:center;gap:12px;margin:0;width:fit-content;background:#e64121;padding:5px 16px;font-size:17px;font-weight:850;border-radius:4px 4px 0 0}
+#five h2 i{font:italic 900 19px/1 Brand;letter-spacing:.035em}
+#five section{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:linear-gradient(106deg,#172438f7,#070f20f9);border-top:2px solid #fe5738;animation:runIn .44s ease-out both}
+#five section div{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:12px;justify-content:center;border-left:1px solid #ffffff26;padding:10px 3px 14px;line-height:1.2}
+#five b{grid-row:span 2;font:800 43px/1 Display;color:#ff7251}
+#five em{font:700 15px/1 Display;letter-spacing:.07em;color:#b5c3db}
+#five strong{white-space:nowrap;font-size:18px}
+@keyframes runIn{from{transform:translateY(22px);opacity:0}to{transform:translateY(0);opacity:1}}
+#advanced{position:absolute;width:60px;height:60px;right:-3px;bottom:127px;font-size:15px;border-color:#6de3df;color:#d7fffc;background:#0a3c49ed}
+#readout{position:absolute;top:128px;right:var(--edge);background:#080f1ee8;pointer-events:none;border-inline-start:3px solid #ffa35b;padding:8px 12px;max-width:min(273px,32vw);border-radius:2px 8px 8px 2px;word-break:keep-all;box-shadow:0 4px 13px #0002;line-height:1.4}
+#readout strong{font-size:14px;color:#ffcea8}#readout span{display:block;font-size:13px;color:#f1f3f9;margin-top:2px}
+#app.reviewing #readout,#app.training #readout{display:none!important}
+#opponentClock{color:#ffc69d}
+.planRow{display:flex;align-items:center;gap:8px;min-height:35px}
+.planRow span{text-align:center;width:115px;font-size:14px}
+.planRow i{height:6px;background:#263043;flex:1;overflow:hidden;border-radius:2px}
+.planRow em{display:block;height:100%;background:#7bc8ff}
+.planRow i:first-of-type em{margin-left:auto;background:#ff684d}
+.planRow b{font:700 20px/1 Display;width:30px;text-align:center}
+.planRow.sides{justify-content:space-between;border-bottom:1px solid #ffffff26}
+.planRow.sides b{font:800 14px K;white-space:nowrap}
+.planNote{font-size:13px;color:#bac4d8;word-break:keep-all}
+#panel.defense .rotationBar{margin:0 0 15px}
+#panel.defense .rotationBar h3{font-size:15px;margin:0 0 7px}
+#panel.stats .tabs button{min-width:0;white-space:nowrap}
+@media(max-width:1160px){#readout{top:111px}}
+@media(max-width:870px){#readout{top:101px}}
+@media(max-width:730px){
+ #five h2{padding:5px 9px;font-size:13px}#five h2 i{font-size:15px}
+ #five section div{grid-template-columns:auto auto;gap:4px 6px;padding:9px 0}
+ #five b{grid-row:auto;font-size:26px}#five strong{grid-column:span 2;font-size:14px;text-align:center}#five em{font-size:12px}
+ #panel.stats .tabs button{font-size:clamp(11px,3.45vw,14px);padding-inline:4px}
+ #app.training #skillGroup button{min-width:0;padding-inline:0;font-size:clamp(10px,3.08vw,14px)}
+}
+@media(orientation:portrait) and (max-width:680px){
+ #advanced{width:51px;height:51px;right:-2px;bottom:102px;font-size:12px}
+ #readout{top:158px;right:10px;max-width:53vw;padding:5px 8px;line-height:1.26}
+ #readout strong,#readout span{font-size:12px}
+ #five{bottom:9%}
+}
+@media(orientation:landscape) and (max-height:570px){
+ #advanced{width:45px;height:45px;right:-1px;bottom:89px;font-size:12px}
+ #readout{top:85px;padding:4px 8px;max-width:34vw;line-height:1.1}
+ #readout strong{font-size:12px}#readout span{display:none}
+ #five{width:min(71%,620px);bottom:2.6vh}
+ #five h2{padding:2px 10px;font-size:12px}#five h2 i{font-size:14px}
+ #five section div{gap:4px;display:flex;padding:6px 1px}
+ #five b{font-size:24px}#five strong{font-size:13px}#five em{display:none}
+ #intro button{font-size:12px;padding:5px 10px}
+}
+#huddleCall{line-height:1.42;color:#b9dffc;word-break:keep-all;font-size:14px}
+#huddleCall:not(:empty){margin:-2px 0 12px}
+@media(orientation:landscape) and (max-height:570px){
+ #app:not(.manual):not(.atLine):not(.inBreak):not(.watching) #boothLine{bottom:9px;max-width:calc(100% - 248px)}
+ #huddleCall{font-size:12px}
+}
+@media(orientation:portrait) and (max-width:680px){
+ #app.manual:not(.atLine):not(.inBreak) #boothLine{top:157px;bottom:auto;max-width:94%}
+}

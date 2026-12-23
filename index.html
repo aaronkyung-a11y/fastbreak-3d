@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#090f19"><meta name="description" content="4개 구단 중 하나를 선택해 감독으로 전술을 지시하고, 선수를 스카우트하고, 직접 코트에서 뛰는 3D 농구 게임">
+<title>FASTBREAK 3D · 프로농구 매니저</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="touch-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FASTBREAK">
+<meta property="og:title" content="FASTBREAK 3D">
+<meta property="og:description" content="나만의 구단을 꾸리고 코트에 나서세요. 3D 농구 감독 · 선수 모드">
+<meta property="og:type" content="website">
+<link rel="preload" href="launch.webp" as="image" fetchpriority="high">
+<link rel="preload" href="brand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="brand.svg" type="image/svg+xml">
+<link rel="preload" href="sport.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="kr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="club.css">
+<link rel="stylesheet" href="recruit.css">
+<link rel="stylesheet" href="records.css">
+<link rel="stylesheet" href="replay.css">
+<link rel="stylesheet" href="cinema.css">
+<link rel="stylesheet" href="rules.css">
+<link rel="stylesheet" href="office.css">
+<link rel="stylesheet" href="practice.css">
+<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="broadcast.css">
+<link rel="stylesheet" href="telecast.css">
+<link rel="stylesheet" href="prime.css">
+<link rel="stylesheet" href="launch.css">
+</head>
+<body>
+<section id="lobby" aria-label="시작 화면">
+  <div class="poster"></div>
+  <div class="lobbyNav">
+    <div class="lobbyMark"><img width="48" height="36" src="brand.svg" alt=""><span>FASTBREAK <b>3D</b></span></div>
+    <div class="lobbyTools">
+      <button id="installApp"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>앱으로 설치</span></button>
+      <button id="invite"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6-4M9 13.5l6 4"/></svg>친구 공유</button>
+    </div>
+  </div>
+  <div id="titleView">
+    <div class="openingCopy">
+      <div class="proTag"><i></i> PRO BASKETBALL <span> / </span> 3D</div>
+      <h1 aria-label="FASTBREAK"><span>FAST</span><span>BREAK</span></h1>
+      <div class="startStack">
+        <button id="resumeClub" class="tipButton" hidden></button>
+        <button id="selectClub" class="tipButton">구단 선택 <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="edition"><b>V7.2</b> <i></i> 감독 모드 <span> / </span> 선수 모드</div>
+  </div>
+  <section id="chooseView" aria-label="구단 선택" hidden>
+    <div class="chooseHead"><button id="toTitle" aria-label="인트로로 돌아가기"><svg viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7"/></svg></button><h2>구단 선택</h2><small>SELECT YOUR TEAM</small></div>
+    <div id="clubChoices" role="group" aria-label="4개 구단"></div>
+    <section id="clubDossier" aria-live="polite"></section>
+    <div class="prepareRow"><span id="slotStatus"></span><button id="takeClub" class="tipButton">팀 빌딩으로 <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
+  </section>
+  <div id="launchStatus" role="status" hidden></div>
+  <dialog id="instructions"><div class="instructionHead"><h2></h2><button aria-label="닫기" id="dismissHelp">×</button></div>
+    <p></p><div id="copyArea" hidden><input readonly aria-label="게임 주소"><button id="copyGame">링크 복사</button></div>
+  </dialog>
+</section>
+<div id="app" inert hidden>
+<header>
+ <button id="wordmark" title="인트로로 돌아가기" aria-label="인트로로 돌아가기"><img width="46" height="38" src="brand.svg" alt=""><b>FASTBREAK</b><small>V7.2</small></button>
+ <nav aria-label="게임 모드"><button id="matchTab" data-act="court" class="active" aria-current="page"><i data-i="court"></i>경기<i id="pausedLight" hidden></i></button><button id="clubTab" data-act="club"><i data-i="team"></i>팀 빌딩</button></nav>
+ <div class="right"><button data-act="replay" id="filmOpen" aria-label="하이라이트 리플레이" title="하이라이트 리플레이"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10a9 9 0 1 1 1.7 7M3 4v6h6"/><path d="m10 9 5.3 3.3L10 15.6z" fill="currentColor" stroke-width="1"/></svg><span>리플레이</span></button><button data-act="lab" id="labOpen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v14H4zM9.8 9l5 3-5 3z"/><path d="M1 9v6M23 9v6"/></svg>기술<span> 시연</span></button><span class="sep"></span><button data-act="sound" id="audio" title="중계와 소리 설정" aria-label="중계와 소리 설정" aria-haspopup="dialog"><i data-i="mute"></i></button><button data-act="full" id="full" title="전체 화면" aria-label="전체 화면"><i data-i="full"></i></button></div>
+</header>
+<section id="clubRoom" aria-label="팀 빌딩" hidden>
+ <div id="clubHead"></div>
+ <div id="clubBody" class="clubInner"></div>
+</section>
+<main>
+ <div id="stage"><canvas id="court"></canvas><div id="labels"></div></div>
+ <div id="scoreboard">
+  <div class="team us"><div class="emblem" id="homeBadge"></div><div class="club" id="homeName">서울 팔콘스</div><i id="foulHome" class="foulDots"></i><div id="hs" class="score">0</div></div>
+  <div class="clock"><div><b id="qtr">1Q</b><b id="timer">01:30</b></div><span id="shot">24</span></div>
+  <div class="team them"><i id="foulAway" class="foulDots"></i><div id="as" class="score">0</div><div class="club" id="awayName">부산 웨이브</div><div class="emblem" id="awayBadge"></div></div>
+ </div>
+ <div id="mode" class="toggles"><button id="coach" data-act="coach" class="on"><i data-i="coach"></i>감독<span> 모드</span></button><button id="player" data-act="player"><i data-i="human"></i>선수<span> 모드</span></button></div>
+ <div id="view" class="toggles"><button data-act="zoom" id="zoom" title="화면 확대" aria-label="화면 확대"><svg width="18" height="18" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"><circle cx="10" cy="10" r="6.7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg></button><span class="sep"></span><button data-act="cam" title="카메라 전환"><i data-i="camera"></i><span id="cameraName">시네마</span></button><span class="sep"></span><button id="speed" data-act="speed" title="경기 속도"><i data-i="speed"></i><strong id="rate">1×</strong></button></div>
+ <button id="locator" data-act="map" title="전술 시점" aria-label="전체 코트 보기"><canvas id="map" width="336" height="188"></canvas></button>
+ <button id="watchOpen" data-act="watch" title="몰입 관전 · 1배속 시네마">
+  <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"><path d="M3 9V5h5m8 0h5v4M3 15v4h5m8 0h5v-4"/><path d="m10 9 5 3-5 3Z" fill="currentColor"/></svg>몰입 관전</button>
+ <div id="broadcast" aria-live="polite" hidden></div>
+ <div id="onAir">
+  <button data-act="unwatch" id="stopWatch"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5L19 19M19 5 5 19"/></svg>관전 종료</button>
+  <div class="watchTools">
+   <button data-act="sound" id="watchSound" aria-label="관전 중계와 소리 설정" aria-haspopup="dialog"><i data-i="mute"></i></button>
+   <button data-act="replay" aria-label="관전 리플레이"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10a9 9 0 1 1 1.8 7M3 4v6h6"/><path d="m11 9 4 3-4 3Z" fill="currentColor"/></svg></button>
+   <button data-act="toggle" id="watchPlay" aria-label="관전 일시정지"><i data-i="pause"></i></button>
+  </div>
+ </div>
+ <div id="call" role="status" hidden><b id="callLabel"></b><div><strong id="callName"></strong><small id="callDetail"></small></div></div>
+ <div id="boothLine" hidden aria-live="polite" aria-atomic="true">
+  <b><i aria-hidden="true"><u></u><u></u><u></u><u></u></i><span id="speaker"></span></b>
+  <span id="words"></span>
+ </div>
+ <aside id="readout" hidden><strong id="readTitle"></strong><span id="readReason"></span></aside>
+ <section id="intro" hidden><div id="five"></div><button data-act="skipIntro">건너뛰기  »</button></section>
+ <section id="insert" aria-label="자동 하이라이트" hidden>
+  <div class="reelId"><b>REPLAY</b><span id="reelSpeed"></span></div>
+  <button data-act="skipInsert" id="skipInsert">건너뛰기<svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M3 3v14l10-7zM14 3h2v14h-2z"/></svg></button>
+  <div class="reelBar">
+   <div id="reelMark"></div>
+   <div class="reelCopy"><small id="reelStamp"></small><b id="reelTitle"></b><span id="reelStats"></span></div>
+   <button id="insertCamera" data-act="insertCamera" aria-label="하이라이트 카메라 전환"><i data-i="camera"></i><span id="insertAngle"></span></button>
+  </div>
+ </section>
+ <section id="wrap" hidden aria-label="경기 중계">
+  <button id="skipWrap" data-act="skipWrap">건너뛰기 <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M3 3v14l10-7zM14 3h2v14h-2z"/></svg></button>
+  <div class="wrapCard">
+   <div class="wrapCap"><b id="wrapTitle"></b><span id="wrapNote"></span></div>
+   <div class="wrapScore"><div id="wrapHome"></div><strong id="wrapA"></strong><i></i><strong id="wrapB"></strong><div id="wrapAway"></div></div>
+   <div class="wrapTime"></div>
+  </div>
+ </section>
+ <div id="comment" aria-live="polite"></div>
+ <div id="manualControls">
+  <div id="joy" role="application" aria-label="선수 이동"><span id="knob"></span></div>
+  <div class="moves"><button id="swap" data-act="swap">전환</button><button id="advanced" aria-label="응용 기술" hidden>응용</button><button id="dribble">드리블</button><button id="pass">패스</button><button id="shoot">슛</button></div>
+  <div id="flick"></div>
+  <button id="techHelp" data-act="guide">기술표</button>
+  <button id="sigPlay" data-act="signature" title="시그니처 기술" hidden><svg width="14" height="16" viewBox="0 0 16 18"><path d="M8 0 5.8 6.4 0 9l5.8 2.4L8 18l2.2-6.6L16 9l-5.8-2.6Z" fill="currentColor"/></svg><span id="sigName"></span></button>
+  <div id="meter"><div></div><b></b></div>
+ </div>
+ <div id="loading"><img src="brand.svg" width="62" alt=""><span>코트 준비 중</span></div>
+ <div id="filmHud">
+  <div class="filmTop">
+    <button data-act="filmBack" id="filmBack"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12H4m7-7-7 7 7 7"/></svg>경기 복귀</button>
+    <strong>REPLAY</strong>
+    <button data-act="filmCamera" aria-label="리플레이 시점 전환"><i data-i="camera"></i><span id="filmCam">시네마</span></button>
+  </div>
+  <button id="filmPoint" data-act="filmPoint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="4"/></svg>결정적 순간</button>
+  <div class="filmCaption">
+    <div><span id="filmStamp"></span><strong id="filmTitle"></strong></div>
+    <div class="filmSwitch"><button data-act="filmPrev" aria-label="이전 하이라이트">‹</button><b id="filmCounter"></b><button data-act="filmNext" aria-label="다음 하이라이트">›</button></div>
+  </div>
+ </div>
+ <div id="labHud">
+  <button class="labBack" data-act="return"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span id="labReturn">경기 복귀</span></button>
+  <div class="repTools">
+    <button id="clockRate" data-act="labRate" aria-label="시연 속도">0.5×</button>
+    <button data-act="labPlay" id="labPlay" aria-label="시연 일시정지"><i data-i="pause"></i></button>
+    <button data-act="labAgain" aria-label="다시 보기"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10a8.2 8.2 0 1 1 2 8M3 4v7h7"/></svg></button>
+  </div>
+  <div id="labTitle"></div>
+  <button id="closeShot" data-act="closeShot" aria-pressed="false" hidden>클로즈업</button>
+  <div id="poseTools">
+   <button data-act="labPose" id="poseKey"><svg width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="4.3"/></svg>포즈 보기</button>
+   <div id="orbitTools" hidden>
+    <button data-act="turnLeft" aria-label="포즈 왼쪽으로 회전"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button data-act="labPose" id="poseExit">시네마</button>
+    <button data-act="turnRight" aria-label="포즈 오른쪽으로 회전"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 5 7 7-7 7"/></svg></button>
+   </div>
+  </div>
+  <div class="repTrack"><div id="repBar"></div><span id="phasePins" aria-hidden="true"></span><input id="scrub" type="range" min="0" max="93" value="0" step="1" aria-label="시연 프레임 이동"></div>
+ </div>
+</main>
+<section id="filmBar" aria-label="리플레이 조작">
+ <div class="filmRow">
+  <button data-act="filmAgain" aria-label="처음부터 재생" id="filmAgain"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10a9 9 0 1 1 1.7 7M3 4v6h6"/></svg></button>
+  <button data-act="filmPlay" id="filmPlay" aria-label="리플레이 일시정지"></button>
+  <button data-act="filmSpeed" id="filmSpeed" aria-label="리플레이 속도">0.5×</button>
+  <div class="filmRail"><input type="range" id="filmSeek" min="0" max="1000" step="1" value="0" aria-label="리플레이 위치"><i></i></div>
+  <span id="filmElapsed"></span>
+ </div>
+ <div id="filmStrip"></div>
+</section>
+<section id="studio" aria-label="기술 시연">
+ <div id="skillGroup"></div>
+ <div id="skillChoices"></div>
+ <div id="studyLine">
+   <label id="demoAthlete" hidden><select id="demoRoster" aria-label="시연 선수 변경"></select></label>
+   <div id="formSwitch" role="group" aria-label="슛 폼 비교" hidden></div>
+   <output id="frameRead" aria-label="현재 프레임" aria-live="off" hidden></output>
+   <div id="command"></div>
+ </div>
+</section>
+<footer>
+ <div id="plans">
+  <button class="plan" data-act="offense"><span id="attackD"></span><span><small>공격 전술</small><b id="attackText">픽앤롤</b></span><i data-i="more"></i></button>
+  <button class="plan" data-act="defense"><span id="defendD"></span><span><small>수비 전술</small><b id="defendText">대인 방어</b></span><i data-i="more"></i></button>
+ </div>
+ <button class="plan tempo" data-act="tempo" id="tempo"><svg viewBox="0 0 36 36" width="32" height="32" stroke="currentColor" fill="none" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h7l5-12 6 23 5-11h7"/></svg><span><small>경기 운영</small><b id="tempoText">균형</b></span></button>
+ <div id="who"><b></b><div><strong></strong><span></span></div></div>
+ <button class="soft" id="assist" data-act="assist">이동 보조 켬</button>
+ <div id="utilities"><button data-act="sub" id="benchKey"><i data-i="sub"></i><span id="benchText">선수 교체</span></button><button data-act="stats"><i data-i="stats"></i>경기 기록</button><button data-act="help" title="게임 방법" aria-label="게임 방법"><i data-i="help"></i></button></div>
+ <button data-act="toggle" id="start"><i data-i="play"></i>경기 시작</button>
+</footer>
+<div id="shade" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></section></div>
+<dialog id="soundMenu" aria-labelledby="soundTitle">
+ <div class="audioTitle"><div><small>FASTBREAK &nbsp; / &nbsp; ON AIR</small><h2 id="soundTitle">중계와 소리</h2></div>
+ <button id="soundDone" aria-label="설정 닫기"><i data-i="cross"></i></button></div>
+ <section aria-label="중계 설정">
+  <label><span>한국어 음성 중계</span><input type="checkbox" role="switch" id="cfg_voice"></label>
+  <label><span>해설위원 참여</span><input type="checkbox" role="switch" id="cfg_analysis"></label>
+  <label><span>중계 자막</span><input type="checkbox" role="switch" id="cfg_captions"></label>
+  <label><span>자동 리플레이 <small>감독 · 관전 1배속</small></span><input type="checkbox" role="switch" id="cfg_autoReplay"></label>
+  <label><span>경기장 효과음</span><input type="checkbox" role="switch" id="cfg_fx"></label>
+  <label class="audioRange"><span>중계 음량</span><input type="range" min="0" max="100" step="1" id="cfg_volume"><output id="voiceLevel" for="cfg_volume"></output></label>
+ </section>
+ <p id="voiceStatus" role="status"></p>
+ <div class="voiceSamples"><button id="testCall"><i data-i="play"></i>캐스터 듣기</button><button id="testColor"><i data-i="play"></i>해설 듣기</button></div>
+ <button id="muteBooth">모든 소리 끄기</button>
+</dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+</div><script type="module" src="launch.js"></script>
+</body></html>
