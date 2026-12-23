@@ -194,3 +194,41 @@
 }
 .clubSub .recordTag{color:#fff;border:1px solid #ffffff45;border-radius:4px;padding:1px 6px;font-size:.86em;background:#ffffff0a}
 @media(max-width:730px){.clubSub:has(.recordTag){gap:4px}.clubSub .recordTag{padding:0 3px}}
+
+/* The menu is a visible destination on every standard game screen. */
+#lobby #toTitle{width:auto;min-width:72px;padding:0 11px;gap:6px}
+#titleView{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#titleView .openingCopy{flex-shrink:0}
+#app>header #wordmark{justify-self:start;width:max-content;flex:none}
+#wordmark .menuLabel{display:flex;align-items:center;gap:6px;border:1px solid #ffffff40;border-radius:7px;margin-left:10px;background:#ffffff0e;padding:7px 11px;color:#f5f7fc;font-size:14px;font-weight:780}
+.menuLabel svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;fill:none}
+#wordmark:hover .menuLabel{background:#313d4f}
+#launchStatus a{color:#ffad95}
+@media(max-width:1240px){
+ #app>header #wordmark b{display:none}
+ #wordmark .menuLabel{margin-left:3px}
+}
+@media(max-width:920px),(max-height:530px){
+ #app>header #wordmark small,#app>header #wordmark b{display:none}
+ #app>header #wordmark{flex-direction:row}
+ #app>header #wordmark .menuLabel{font-size:13px;padding:7px 9px;margin-left:0}
+}
+@media(max-width:760px){
+ #app>header #wordmark img{display:none}
+ #app>header #wordmark .menuLabel{padding:7px;gap:4px}
+}
+@media(max-width:400px){
+ #app>header #wordmark .menuLabel{padding:7px 5px}
+ #app>header #wordmark .menuLabel svg{width:13px}
+ #lobby .chooseHead small{display:none}
+}
+@media(max-width:350px){
+ #app>header #wordmark .menuLabel svg{display:none}
+ #app>header #wordmark .menuLabel{padding:6px;font-size:12px}
+}
+@media(max-height:305px),(max-width:310px){
+ #lobby{overflow-y:auto}.lobbyNav{flex:none}
+ #titleView{flex:none;display:block;padding:12px 2px 0;overflow:visible}
+ #titleView .openingCopy{margin-top:0}#titleView .edition{position:static;margin-top:10px}
+ #titleView .startStack{width:min(100%,310px)}
+}

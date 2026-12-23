@@ -1,4 +1,4 @@
-import {boothDefaults,readBoothSettings,writeBoothSettings} from './booth.js';
+import {boothDefaults,readBoothSettings,writeBoothSettings} from './booth.js?fb=7.3.1';
 import {icon} from './marks.js';
 
 function toggle(name,title,note=''){

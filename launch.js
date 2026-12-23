@@ -1,7 +1,7 @@
 import {franchises,teamFive,positions,tactics,selectClub} from './league.js';
 import {crest,icon} from './marks.js';
 import {drawCrest} from './insignia.js';
-import {openPreferences} from './preferences.js';
+import {openPreferences} from './preferences.js?fb=7.3.1';
 import {records,emptySlot,erase,openCareer,ChangedRecord} from './careers.js';
 
 const $=k=>document.getElementById(k),panel=$('instructions');
@@ -159,7 +159,7 @@ async function start(slot,restart=false){
  entering=true;$('lobby').setAttribute('aria-busy','true');report('선수단을 준비하고 있습니다',0);
  try{
    selectClub(slot.team);
-   const {boot}=await import('./app.js');
+   const {boot}=await import('./app.js?fb=7.3.1');
    $('app').hidden=false;
    document.documentElement.style.setProperty('--team-color',franchises[slot.team].color);
    await boot();
@@ -207,5 +207,21 @@ $('copyGame').onclick=async()=>{
  try{await navigator.clipboard.writeText(field.value);$('copyGame').textContent='복사 완료'}
  catch{field.focus();field.select();panel.querySelector('p').textContent='선택된 주소를 길게 누르거나 복사 단축키로 복사하세요.'}
 };
-if('serviceWorker' in navigator&&location.protocol==='https:')
- navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+// Refresh only the inactive title on a later upgrade. Never interrupt a
+// match, a save confirmation or a settings dialog.
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+ const sw=navigator.serviceWorker;
+ const previous=sw.controller;
+ sw.addEventListener('controllerchange',()=>{
+   if(!previous||!sw.controller||entering)return;
+   if(!$('titleView').hidden&&!document.querySelector('dialog[open]'))location.reload();
+   else report('새 버전이 준비됐습니다. 메뉴에서 다시 열어 주세요.')
+ });
+ sw.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{
+   let checked=Date.now();
+   document.addEventListener('visibilitychange',()=>{
+     if(document.hidden||entering||Date.now()-checked<60000)return;
+     checked=Date.now();reg.update().catch(()=>{})
+   })
+ }).catch(()=>{})
+}

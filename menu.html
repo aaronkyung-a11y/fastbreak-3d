@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090f19">
+<title>FASTBREAK 3D · 메인 메뉴</title>
+<style>
+@font-face{font-family:Brand;src:url(brand.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#070f1c;color:#fff;font:600 16px/1.6 system-ui,sans-serif;letter-spacing:-.035em}
+main{min-height:100vh;min-height:100dvh;display:grid;align-content:center;padding:32px 8vw;background:linear-gradient(90deg,#060e1df7 0%,#071324a9 55%,#07132444),url(launch.webp) 71% 28% / cover}
+h1{font:italic 900 clamp(48px,10vw,104px)/.92 Brand,sans-serif;margin:0;letter-spacing:-.035em}b{color:#ff4b2a}
+p{max-width:26em;text-wrap:pretty;word-break:keep-all}a{display:inline-block;color:white;background:#e53c20;border-radius:6px;padding:11px 22px;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<h1>FAST<b>BREAK</b></h1>
+<p id="status" role="status">최신 메뉴를 불러오고 있습니다.</p>
+<div id="retry" hidden><a href="./menu.html">다시 시도</a></div>
+<noscript>게임을 실행하려면 자바스크립트를 켜 주세요.</noscript>
+</main>
+<script>
+// V7.2 and V7.3 intercept the root and index.html, even with a query string.
+// This URL was never in their file lists. Wait for a compatible controller
+// before navigating back to the game, without touching records or other apps.
+const sw=navigator.serviceWorker;
+const go=()=>location.replace('./index.html?menu=731');
+function retry(){
+ document.getElementById('status').textContent='메뉴 업데이트가 지연되고 있습니다. 인터넷 연결을 확인한 후 다시 시도하세요. 구단 기록은 유지됩니다.';
+ document.getElementById('retry').hidden=false
+}
+if(!sw?.controller)go();
+else{
+ const timer=setTimeout(retry,18000);
+ function ping(){sw.controller?.postMessage({type:'FASTBREAK_MENU_CHECK'})}
+ sw.addEventListener('message',e=>{
+   if(e.source===sw.controller&&e.data?.type==='FASTBREAK_MENU_READY'){
+     clearTimeout(timer);go()
+   }
+ });
+ sw.addEventListener('controllerchange',ping);
+ ping();
+ sw.register('./sw.js',{scope:'./',updateViaCache:'none'})
+   .then(reg=>{if(!reg.installing&&!reg.waiting)return reg.update()})
+   .then(ping).catch(retry)
+}
+</script>
+</body>
+</html>

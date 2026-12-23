@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="broadcast.css">
 <link rel="stylesheet" href="telecast.css">
 <link rel="stylesheet" href="prime.css">
-<link rel="stylesheet" href="launch.css">
+<link rel="stylesheet" href="launch.css?fb=7.3.1">
 <link rel="stylesheet" href="preferences.css">
 </head>
 <body>
@@ -56,10 +56,10 @@
         </div>
       </div>
     </div>
-    <div class="edition"><b>V7.3</b> <i></i> 감독 모드 <span> / </span> 선수 모드</div>
+    <div class="edition"><b>V7.3.1</b> <i></i> 감독 모드 <span> / </span> 선수 모드</div>
   </div>
   <section id="chooseView" aria-label="구단 선택" hidden>
-    <div class="chooseHead"><button id="toTitle" aria-label="인트로로 돌아가기"><svg viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7"/></svg></button><h2>구단 선택</h2><small>NEW GAME</small></div>
+    <div class="chooseHead"><button id="toTitle" aria-label="메뉴로 돌아가기"><svg viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7"/></svg>메뉴</button><h2>구단 선택</h2><small>NEW GAME</small></div>
     <div id="clubChoices" role="group" aria-label="4개 구단"></div>
     <section id="clubDossier" aria-live="polite"></section>
     <div class="prepareRow"><span id="slotStatus"></span><button id="takeClub" class="tipButton">팀 빌딩으로 <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
@@ -89,7 +89,7 @@
 </section>
 <div id="app" inert hidden>
 <header>
- <button id="wordmark" title="인트로로 돌아가기" aria-label="인트로로 돌아가기"><img width="46" height="38" src="brand.svg" alt=""><b>FASTBREAK</b><small>V7.3</small></button>
+ <button id="wordmark" title="저장하고 메뉴로 돌아가기" aria-label="메뉴로 돌아가기"><img width="46" height="38" src="brand.svg" alt=""><b>FASTBREAK</b><small>V7.3.1</small><span class="menuLabel"><svg aria-hidden="true" viewBox="0 0 18 18"><path d="M2 4h14M2 9h14M2 14h14"/></svg>메뉴</span></button>
  <nav aria-label="게임 모드"><button id="matchTab" data-act="court" class="active" aria-current="page"><i data-i="court"></i>경기<i id="pausedLight" hidden></i></button><button id="clubTab" data-act="club"><i data-i="team"></i>팀 빌딩</button></nav>
  <div class="right"><button data-act="replay" id="filmOpen" aria-label="하이라이트 리플레이" title="하이라이트 리플레이"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10a9 9 0 1 1 1.7 7M3 4v6h6"/><path d="m10 9 5.3 3.3L10 15.6z" fill="currentColor" stroke-width="1"/></svg><span>리플레이</span></button><button data-act="lab" id="labOpen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v14H4zM9.8 9l5 3-5 3z"/><path d="M1 9v6M23 9v6"/></svg>기술<span> 시연</span></button><span class="sep"></span><button data-act="sound" id="audio" title="중계와 소리 설정" aria-label="중계와 소리 설정" aria-haspopup="dialog"><i data-i="mute"></i></button><button data-act="full" id="full" title="전체 화면" aria-label="전체 화면"><i data-i="full"></i></button></div>
 </header>
@@ -232,5 +232,11 @@
  <button id="muteBooth">모든 소리 끄기</button>
 </dialog>
 <div id="notice" role="status" aria-live="polite"></div>
-</div><script type="module" src="launch.js"></script>
+</div><script type="module">
+import('./launch.js?fb=7.3.1').catch(()=>{
+ const status=document.getElementById('launchStatus');
+ status.hidden=false;
+ status.innerHTML='메뉴 로딩 실패 · <a href="./menu.html">다시 열기</a>'
+});
+</script>
 </body></html>
