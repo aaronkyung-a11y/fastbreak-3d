@@ -29,6 +29,15 @@ dialog.fbShow[open]{display:grid;grid-template-columns:1.45fr 1fr}
     radial-gradient(ellipse at 106% 42%,#ff602779,transparent 33%);
 }
 .fsStage::after{background:linear-gradient(0deg,#060a13e6,#080d1900 25%);z-index:1}
+.fsFloor{
+  position:absolute;inset:0;opacity:0;pointer-events:none;
+  background:radial-gradient(ellipse min(35cqw,26cqh) 3.8cqh at 50% calc(100% - var(--shoe-edge,18%)),#030810f0 0%,#080e19cc 32%,transparent 90%),
+    radial-gradient(ellipse 78% 12% at 50% calc(100% - var(--shoe-edge,18%)),#9cbbdf70,transparent 82%);
+  transition:opacity .26s;
+}
+.fsWide .fsFloor{opacity:1}
+.fsWide::after{background:linear-gradient(0deg,#060a13cf,#080d1900 13%)}
+.fsWide .fsActions span{display:none}
 .fsModel{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .fsModel:active{cursor:grabbing}
 .fsModel:focus-visible{outline:2px solid #ffd481;outline-offset:-3px}
@@ -44,7 +53,9 @@ dialog.fbShow[open]{display:grid;grid-template-columns:1.45fr 1fr}
 .fsActions span{font-size:12px;font-weight:600;letter-spacing:-.02em;color:#fff;text-shadow:0 1px 6px #000}
 .fsTools{display:flex;border-radius:10px;background:#090f19e8;border:1px solid #ffffff38;box-shadow:0 5px 18px #0004;overflow:hidden;pointer-events:auto}
 .fsTools button{height:46px;min-width:46px;padding:0 12px}
-.fsTools button:first-child{padding:0 16px}
+.fsTools button.fsFrame{color:#fff3e7;background:#b9351c;padding:0 16px}
+.fsTools button.fsFrame:hover{background:#e74a2b}
+.fsWide .fsTools button.fsFrame{background:#31517e}
 .fsTools button+button{border-left:1px solid #ffffff23}
 .fsTools button[aria-pressed=true]{background:#f0401c}
 .fsPanel{
@@ -77,15 +88,15 @@ dialog.fbShow[open]{display:grid;grid-template-columns:1.45fr 1fr}
 .fsStats b{text-align:right;font:800 21px/1.15 Display,sans-serif;color:#fcfcff;letter-spacing:.02em}
 .fsStats i{height:5px;border-radius:1px;display:block;background:#ffffff1d}
 .fsStats i i{background:linear-gradient(90deg,#e83120,#ff7b47)}
-.fsPicks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.fsPicks button{display:grid;justify-items:center;gap:6px;border:1px solid #ffffff21;border-radius:10px;padding:9px 0;color:#c8d0dc;background:#182232;line-height:1.4}
+.fsPicks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;container-type:inline-size}
+.fsPicks button{display:grid;justify-items:center;min-width:0;gap:6px;font-size:clamp(11px,3.65cqw,14px);border:1px solid #ffffff21;border-radius:10px;padding:9px 0;color:#c8d0dc;background:#182232;line-height:1.4}
 .fsPicks button[aria-pressed=true]{background:#ff57251a;border-color:var(--accent);color:#fff;box-shadow:inset 0 -2px var(--accent)}
 .fsPortrait,.fsStill{background:url(./portraits.png) no-repeat;background-size:400% 500%;aspect-ratio:1}
-.fsPortrait{width:clamp(40px,6.8dvh,63px);border-radius:50%;overflow:hidden}
+.fsPortrait{width:min(15cqw,6.8dvh,58px);border-radius:50%;overflow:hidden}
 .fsPortrait img,.fsStill img{display:block;width:100%;height:100%}
 .fsStill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,100cqh)}
 .fsArt.fsStage{background:linear-gradient(120deg,#bfbfc2,#d5d5d6 50%,#bbbcc2)}
-.fsArt .fsDigits,.fsArt .fsClub,.fsArt::before,.fsArt::after{display:none}
+.fsArt .fsFloor,.fsArt .fsDigits,.fsArt .fsClub,.fsArt::before,.fsArt::after{display:none}
 .fsArt .fsStill{mask-image:linear-gradient(90deg,transparent,#000 15% 85%,transparent),linear-gradient(0deg,transparent,#000 3% 97%,transparent);mask-composite:intersect}
 
 @media(max-width:920px),(max-height:700px){
@@ -93,26 +104,26 @@ dialog.fbShow[open]{display:grid;grid-template-columns:1.45fr 1fr}
   .fsPanel{padding:22px max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) 20px;gap:13px}
   .fbShow .fsClose{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
   .fsStats{gap:9px;padding-top:15px}
-  .fsPicks button{font-size:13px}
+  .fsPicks button{font-size:clamp(11px,3.85cqw,13px);padding:7px 0;gap:5px}
   .fsClub{top:max(3%,env(safe-area-inset-top));left:max(4%,env(safe-area-inset-left))}
 }
-@media(max-width:700px) and (orientation:portrait){
+@media(max-width:820px) and (orientation:portrait){
   dialog.fbShow[open]{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto}
   .fsPanel{border:0;border-top:1px solid #ffffff24;padding-top:12px;gap:12px;max-height:58dvh}
   .fbShow .fsMode{margin-left:auto}
   .fsName{font-size:32px}
   .fsOvr{display:flex;align-items:baseline;flex-direction:row-reverse}
   .fsMeta{margin-top:6px}
-  .fsPicks button{display:flex;gap:6px;padding:6px 2px}
-  .fsPortrait{width:clamp(25px,8.6vw,42px)}
+  .fsPicks button{gap:4px;padding:6px 0}
+  .fsPortrait{width:clamp(28px,10vw,44px)}
 }
-@media(max-height:530px),(max-width:700px) and (orientation:portrait){
+@media(max-height:530px),(max-width:820px) and (orientation:portrait){
   .fsStats{grid-template-columns:repeat(2,1fr);gap:6px 18px;padding-top:10px}
   .fsStats>div{font-size:12px}
   .fsStats b{font-size:18px}
   .fsStats i{height:4px}
   .fsTools button{min-width:40px;height:41px;padding:0 10px;font-size:13px}
-  .fsTools button:first-child{padding:0 12px}
+  .fsTools button.fsFrame{padding:0 12px}
 }
 @media(max-height:530px) and (orientation:landscape){
   .fsPanel{padding-top:15px;padding-bottom:10px;gap:9px}
@@ -120,14 +131,15 @@ dialog.fbShow[open]{display:grid;grid-template-columns:1.45fr 1fr}
   .fsOvr b{font-size:48px}
   .fsName{font-size:29px}
   .fsMeta{margin-top:6px}
-  .fsPicks button{gap:3px;padding:5px 0;font-size:12px}
+  .fsPicks{gap:4px}
+  .fsPicks button{gap:3px;padding:5px 0;font-size:clamp(11px,4.2cqw,12px)}
   .fsPortrait{width:34px}
   .fsActions{bottom:max(4%,env(safe-area-inset-bottom))}
 }
 @media(max-width:370px) and (orientation:portrait){
   .fsPanel{padding:8px 13px max(10px,env(safe-area-inset-bottom));gap:7px}
-  .fsPicks{gap:6px}
-  .fsPicks button{font-size:12px;gap:4px}
+  .fsPicks{gap:4px}
+  .fsPicks button{font-size:11px;gap:4px}
   .fsName{font-size:25px}
   .fsOvr b{font-size:39px}
 }
@@ -136,7 +148,39 @@ dialog.fbShow[open]{display:grid;grid-template-columns:1.45fr 1fr}
   .fsClub{gap:4px;font-size:14px}
   .fsClub canvas{width:25px}
 }
-@container (max-width:280px){
-  .fsTools button{padding:0;min-width:38px}
-  .fsTools button:first-child{padding:0 7px}
+@container (max-width:430px){
+  .fsClub{font-size:0;gap:0}
+  .fsTools button{padding:0 9px;min-width:40px;font-size:13px}
+  .fsTools button.fsFrame{padding:0 10px}
+}
+@container (max-width:345px){
+  .fsTools button b{display:none}
+  .fsTools button{padding:0;min-width:38px;gap:0}
+  .fsTools button.fsFrame{padding:0 9px}
+}
+@container (max-width:248px){
+  .fsTools button{min-width:32px;height:36px}
+  .fsTools button.fsFrame{padding:0 6px;font-size:12px}
+}
+@media(max-height:360px) and (orientation:landscape){
+  .fsPanel{gap:6px;padding-top:10px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .fsStats{padding-top:6px;gap:4px 12px}
+  .fsMeta{font-size:15px;margin-top:3px}
+  .fsName{font-size:26px}
+  .fsOvr b{font-size:40px}
+}
+@media(prefers-reduced-motion:reduce){.fsFloor{transition:none}}
+
+.fbShow .fsCelebrate{
+  position:absolute;right:3%;top:3%;z-index:2;gap:5px;
+  padding:0 12px;height:36px;border:1px solid #ffac967d;
+  border-radius:18px;color:white;font-size:13px;background:#180f16bb
+}
+.fsCelebrate svg{color:#ff724f}
+.fbShow .fsCelebrate:disabled{background:#913924a6;opacity:.86}
+@media(max-width:820px) and (orientation:portrait){
+ .fbShow .fsCelebrate{right:max(65px,calc(55px + env(safe-area-inset-right)));top:max(14px,env(safe-area-inset-top));height:32px;font-size:12px}
+}
+@container (max-width:340px){
+ .fbShow .fsCelebrate{height:29px;padding:0 8px;gap:3px;font-size:11px}
 }

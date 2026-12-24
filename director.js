@@ -69,3 +69,74 @@ export function edgeInk(ctx,g,w,h){
  return true
 }
 
+
+// A short reaction is part of the current automatic reel. Limit it to the
+// inbound caused by this make and keep every pose off the live roster.
+export function scorerPortrait(g,clip){
+ const m=clip?.meta;
+ if(!m||clip.type!=='score'||!g.active||g.manual||g.replay||g.training||g.whistle||
+    g.sheet?.timeout||g.breakTime||g.finished||g.clock<1.1||g.phase!=='inbound'||
+    !g.flight?.fromGoal||g.trip!==clip.trip+1||g.possession!==1-m.team||
+    g.quarter!==clip.quarter||g.cheer?.start!==clip.at||g.cheer?.team!==m.team||g.time-clip.at>.86||
+    g.time<clip.at||clip.score.some((n,i)=>n!==g.score[i]))return null;
+ const index=g.players.findIndex(p=>p.team===m.team&&p.data.id===m.id);
+ const source=g.players[index];
+ if(!source||source.practiceHidden||!clip.frames.some(f=>f.phase==='shot'&&
+   f.trip===clip.trip&&f.flight?.id===m.id))return null;
+ const dir=m.team?-1:1;
+ // Stay inside the baseline, looking back toward the end just attacked.
+ const side=Math.abs(source.z)>.24?-Math.sign(source.z):m.dunk?1:-1;
+ const yaw=-dir*Math.PI/2;
+ const angle=yaw+dir*side*(m.dunk?.52:.24);
+ const speed=m.dunk?1.16:1.7;
+ const shot={index,duration:m.dunk?1.4:1.25,elapsed:0,start:g.time,dir,side,yaw,angle,
+   x:source.x,z:source.z,speed,height:source.jump||0};
+ const players=g.players.map((p,i)=>{
+   // Players crossing the near-side aisle would entirely mask the subject
+   // in a telephoto shot. Keep the moving background on the far side.
+   const behind=(p.x-source.x)*dir;
+   const drift=Math.min(1,1.25/Math.max(.01,Math.hypot(p.vx,p.vz)));
+   return {...p,practiceHidden:i!==index&&(p.practiceHidden||behind<1.46),
+     vx:p.vx*drift,vz:p.vz*drift,anim:0,duration:0,jump:0,hang:null,move:'',finish:'',style:'',
+     action:'run',reaction:null,impact:0,boxout:0,cut:0,brake:0,reach:0,rebound:0,
+     contact:0,releaseAge:0,mark:0,turnRate:0,freeThrow:false}
+ });
+ const star=players[index];
+ star.reaction={kind:m.dunk||m.lead?'chest':'pump',at:g.time+.018,life:.96};
+ const state={...g,scorerShot:shot,active:false,manual:false,replay:true,
+   phase:'dead',windup:null,flight:null,players,score:g.score.slice(),
+   ball:{...g.ball,owner:-1,practiceHidden:true}};
+ advancePortrait(state,0);
+ return state
+}
+const easePortrait=t=>(t=Math.max(0,Math.min(1,t)),t*t*(3-2*t));
+export function advancePortrait(state,dt){
+ const shot=state.scorerShot;
+ shot.elapsed=Math.min(shot.duration,shot.elapsed+Math.max(0,dt));
+ const u=shot.elapsed/shot.duration;
+ const turn=easePortrait((u-.2)/.8);
+ const t=.96*u;
+ const delta=shot.start+t-state.time;
+ state.time=shot.start+t;
+ for(const p of state.players)if(!p.practiceHidden){
+   p.x+=p.vx*delta;p.z+=p.vz*delta;
+ }
+ const hero=state.players[shot.index];
+ // Two steps retreating to defend. Look across to the bench just before
+ // turning upcourt. Drive the hidden fixation point and the eyes together.
+ const yaw=shot.angle+(shot.yaw-shot.angle)*turn;
+ const stride=shot.speed*(t-.23*t*t);
+ // Preserve a dunk landing in progress. A finisher may still be airborne
+ // when the inbound ticket opens, especially after a two-hand rim hang.
+ hero.jump=Math.max(0,shot.height-2.9*t-4.905*t*t);
+ hero.x=shot.x+Math.sin(shot.angle)*stride;
+ hero.z=shot.z+Math.cos(shot.angle)*stride;
+ hero.fx=Math.sin(yaw);hero.fz=Math.cos(yaw);
+ hero.vx=Math.sin(shot.angle)*shot.speed*(1-.46*t);
+ hero.vz=Math.cos(shot.angle)*shot.speed*(1-.46*t);
+ hero.scorerReaction=easePortrait(u/.21)*(1-easePortrait((u-.52)/.44));
+ const gaze=yaw+.42*shot.side*shot.dir*(1-2*turn);
+ state.ball.x=hero.x+3.85*Math.sin(gaze);state.ball.z=hero.z+3.85*Math.cos(gaze);
+ state.ball.y=1.72+.22*hero.scorerReaction;
+ return u
+}

@@ -547,7 +547,8 @@ export function makeFallback(canvas,fans){
     atmosphere(game);
     base();
     const time=game.time,b=game.ball;
-    actors.update(game.players,b,Math.max(0,Math.min(.125,elapsed??(time-prev))),time,false,game);
+    // The scorer camera has already sampled the posed rig for this frame.
+    if(!game.scorerShot)actors.update(game.players,b,Math.max(0,Math.min(.125,elapsed??(time-prev))),time,false,game);
     const sideline=camera.position.z>=-8.1||camera.position.y>=3.35;
     if(sideline)benches.update(game,time);
     prev=time; scene.updateMatrixWorld(true);

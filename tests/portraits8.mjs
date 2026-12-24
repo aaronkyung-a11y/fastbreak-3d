@@ -3,12 +3,17 @@ import {readFileSync} from 'node:fs';
 import {Scene,PerspectiveCamera,Vector3} from '../three.module.js';
 import {makeAthletes} from '../players.js';
 import {teamFive} from '../league.js';
+import {portraitStyle} from '../portraits.js';
 import {readHead} from '../detail.js';
 import {softwareSkin} from '../software.js';
 
 const base=new URL('../',import.meta.url);
-const names=['kang','han','carter'];
+const names=['kang','han','yoon','kim','carter'];
 const cache=JSON.parse(readFileSync(new URL('sw.js',base),'utf8').match(/const files=(\[.*\]);/)[1]);
+assert(cache.includes('faces/seoul.webp'));
+assert.equal(new Set(teamFive(0).map(portraitStyle)).size,5);
+for(const d of teamFive(0))assert(portraitStyle(d).includes('faces/seoul.webp'));
+for(const d of teamFive(1))assert(!portraitStyle(d).includes('seoul.webp'));
 const requests=[];
 globalThis.fetch=async url=>{
  requests.push(url);
@@ -26,7 +31,7 @@ globalThis.document={createElement:()=>({getContext:()=>mock})};
 const scene=new Scene(),camera=new PerspectiveCamera(27,1,.04,90);
 const athletes=makeAthletes(scene),ball={x:-.6,y:1.4,z:3,owner:-1,practiceHidden:true};
 const center=new Vector3(),frame=softwareSkin(mock);
-for(const [i,slot] of [0,1,4].entries()){
+for(const [i,slot] of [0,1,2,3,4].entries()){
  const name=names[i],path='faces/'+name;
  for(const ext of ['.glb','.webp'])assert(cache.includes(path+ext));
  const file=readFileSync(new URL(path+'.glb',base));
@@ -69,6 +74,17 @@ for(const [i,slot] of [0,1,4].entries()){
    frame.flush();assert.equal(typeof draw,'function');draw();
    assert(mock.surface.data.some(x=>x));
  }
+ const u=mesh.material.uniforms;
+ const baseWet=u.drive.value.y,baseOpen=u.pose.value.y;
+ p.scorerReaction=1;p.energy=42;
+ athletes.update([p],ball,1/60,1.17);
+ assert.equal(aim(1.35),1);
+ assert(u.drive.value.y>baseWet&&u.drive.value.z===1&&u.pose.value.y>baseOpen);
+ const frozen=u.drops.value.toArray();
+ athletes.detail(camera,true);
+ assert.deepEqual(u.drops.value.toArray(),frozen);
+ assert.equal(athletes.detail(camera,true,false,true),0);
+ assert(!mesh.visible);
  assert.equal(aim(35),0);assert(!mesh.visible);
  assert.equal(rig.geometry.drawRange.count,Infinity);
  assert.equal(aim(3),1);assert.equal(requests.length,i+1);
@@ -76,4 +92,4 @@ for(const [i,slot] of [0,1,4].entries()){
 athletes.update([],ball);
 athletes.dispose();
 assert.equal(scene.children.length,0);
-console.log('PASS: 3 textured GLBs, court and close-up transitions, four software viewpoints per player, cleanup.');
+console.log('PASS: 5 textured GLBs, court and close-up transitions, four software viewpoints per player, cleanup.');

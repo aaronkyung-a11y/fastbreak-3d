@@ -54,6 +54,8 @@ function headTile(mesh,a,mat,hw,hh){
  const {x,y,z,l,glint}=t,m=mat.elements;
  const po=g.attributes.position.array,no=g.attributes.normal.array;
  const eye=u.eyes.value,lip=u.lips.value,pose=u.pose.value;
+ const drive=u.drive.value;
+ t.facePosition=po;t.features=u;
  const cap=n=>Math.min(1,Math.max(0,n));
  const inv=1/Math.hypot(m[3],m[7],m[11]);
  for(let j=0,k=0;j<x.length;j++,k+=3){
@@ -62,7 +64,12 @@ function headTile(mesh,a,mat,hw,hh){
      const dx=Math.abs(X)-eye.x,dy=Y-eye.y;
      const front=cap((Z-.037)*36),blink=front*cap((.022-Math.hypot(dx,dy))*76);
      Y+=pose.z*front*cap((.034-Math.hypot(dx,dy-.019))*50)-blink*pose.x*dy*.83;
-     X+=pose.w*blink*.042;
+     X+=pose.w*blink;
+     Y+=drive.x*blink;
+     if(Math.abs(Y-lip.x)<.018){
+       const corner=front*cap((.018-Math.hypot(Math.abs(X)-lip.y,Y-lip.x))/.015);
+       Y+=corner*(.0028*drive.z-.0008*drive.w);
+     }
      const jaw=front*cap((lip.x+.005-Y)*47);
      Y-=jaw*pose.y*.009;Z-=jaw*pose.y*.003;
    }
@@ -76,17 +83,23 @@ function headTile(mesh,a,mat,hw,hh){
    const vz=-(m[3]*nx+m[7]*ny+m[11]*nz)*inv;
    l[j]=-.534*vx+.65*vy+.543*vz;
    const spec=cap((-.31*vx+.36*vy+.879*vz-.877)*8.13);
-   glint[j]=spec*spec*21+cap((.29-vz)*4)*cap(.7*vy+.67*Math.abs(vx))*71;
+   glint[j]=spec*spec*(21+drive.y*16*cap((Z-.035)*32))+cap((.29-vz)*4)*cap(.7*vy+.67*Math.abs(vx))*71;
  }
  return t;
 }
 let clipScaleX=1,clipScaleY=1;
 function paintHead(a,depth){
  const {width,height,pixels}=a;
- const {indices,x,y,z,l,glint,uv,w,h,map}=a.face;
+ const {indices,x,y,z,l,glint,uv,w,h,map,facePosition:po,features:u}=a.face;
+ const eyes=u.eyes.value,lip=u.lips.value,pose=u.pose.value,drops=u.drops.value;
+ const wet=u.drive.value.y,blink=pose.x;
+ const skin=u.tone.value;
+ const lr=toByte(skin.x*.77),lg=toByte(skin.y*.77),lb=toByte(skin.z*.77);
  for(let j=0;j<indices.length;j+=3){
    const A=indices[j],B=indices[j+1],C=indices[j+2];
    const ax=x[A],ay=y[A],bx=x[B],by=y[B],cx=x[C],cy=y[C];
+   const mid=po[A*3+1];
+   const front=po[A*3+2]>.037&&mid<eyes.y+.062&&mid>lip.x-.025;
    const d=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
    if(d>=-.0001)continue;
    const x0=Math.max(1,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(width-2,Math.max(ax,bx,cx));
@@ -103,9 +116,54 @@ function paintHead(a,depth){
      const lit=key<-.27?.61:key<.16?.865:1.02;
      const shine=f*glint[A]+g*glint[B]+k*glint[C];
      const edge=(tex&255)<53&&key>.43?19:0;
-     const r=Math.min(255,(tex&255)*lit*1.017+shine+edge);
-     const green=Math.min(255,((tex>>8)&255)*lit+shine*.88+edge);
-     const b=Math.min(255,((tex>>16)&255)*lit+shine*.93+edge*1.35);
+     let r=Math.min(255,(tex&255)*lit*1.017+shine+edge);
+     let green=Math.min(255,((tex>>8)&255)*lit+shine*.88+edge);
+     let b=Math.min(255,((tex>>16)&255)*lit+shine*.93+edge*1.35);
+     // Landmark-space accents follow the same joints as the WebGL material.
+     if(front){
+       const X=f*po[3*A]+g*po[3*B]+k*po[3*C];
+       const Y=f*po[3*A+1]+g*po[3*B+1]+k*po[3*C+1];
+       const ex=Math.abs(X)-eyes.x,ey=Y-eyes.y;
+       if(Math.abs(ex)<eyes.z*1.35&&Math.abs(ey)<eyes.w*1.6){
+         const dx=ex/eyes.z,dy=ey/eyes.w-dx*.29;
+         const mask=blink*Math.min(1,Math.max(0,(1.75-dx*dx-dy*dy)*1.37));
+         const lash=Math.abs(dy+.22-dx*dx*.24)<.19;
+         r+=((lash?32:lr*lit)-r)*mask;
+         green+=((lash?18:lg*lit)-green)*mask;
+         b+=((lash?21:lb*lit)-b)*mask;
+         const ix=(X<0?-ex:ex)+.0014,iy=ey-.0015;
+         const light=(1-blink)*Math.max(0,1-(ix*ix+iy*iy)*460000);
+         r+=(254-r)*light;green+=(252-green)*light;b+=(249-b)*light;
+       }else if(Math.abs(Y-lip.x)<.006&&Math.abs(X)<lip.y){
+         const dx=X/lip.y,dy=Y-lip.x-.00067*dx*dx;
+         const fade=Math.min(1,(1-Math.abs(dx))*3.2);
+         const open=fade*(.00058+.0038*pose.y);
+         if(Math.abs(dy)<open){
+           const teeth=pose.y>.57&&dy>.0005;
+           const k=fade*(teeth?.76:.71);
+           r+=((teeth?247:47)-r)*k;green+=((teeth?234:19)-green)*k;
+           b+=((teeth?217:24)-b)*k;
+         }
+       }
+       if(wet>.12){
+         const brow=ey>.025;
+         const radius=brow?.00126:X<0?.00205:.00162;
+         const dx=(X-(brow?-.024:X<0?drops.x:drops.z))/radius;
+         if(dx*dx<1.15){
+           const dy=(Y-(brow?eyes.y+.035:X<0?drops.y:drops.w))/(radius*1.92);
+           const q=dx*(1+.55*Math.max(0,dy));
+           const radius2=q*q+dy*dy;
+           if(radius2<1.1&&r>62){
+             const litSpot=(q+.22)*(q+.22)+(dy-.43)*(dy-.43)<.12;
+             const rim=radius2>.44&&dy<-.28;
+             const k=wet*(litSpot?.9:rim?.56:.13)*(X>0?.84:1);
+             r+=((litSpot?255:rim?226:48)-r)*k;
+             green+=((litSpot?252:rim?237:38)-green)*k;
+             b+=((litSpot?249:rim?255:65)-b)*k;
+           }
+         }
+       }
+     }
      pixels[o]=0xff000000|b<<16|green<<8|r;
    }
  }

@@ -1,7 +1,7 @@
 // Court and close-up faces share a head joint. Switching LOD never changes pose.
 import * as T from './three.module.js';
 
-const cast={7:'kang',11:'han',55:'carter'};
+const cast={7:'kang',11:'han',23:'yoon',32:'kim',55:'carter'};
 const controls=new Set([1,14,15,21,22,23]);
 const clamp=x=>Math.min(1,Math.max(0,x));
 
@@ -114,8 +114,24 @@ export function makePortraits(rigs,loader=load){
       if(!r.closeup.visible)continue;
       const bones=r.mesh.skeleton.bones;
       const u=r.closeup.material.uniforms;
-      u.pose.value.set(clamp((.76-bones[14].scale.y)*1.58),
-        clamp((bones[15].scale.y-.2)*1.05),bones[22].position.y,bones[21].rotation.y);
+      // Read the animation clock and pose bones, never wall time. Slow motion,
+      // seeks and a frozen replay all reproduce the same look and sweat trail.
+      const t=(r.faceTime||0)+r.no*.62,joy=r.scorerReaction||0;
+      const effort=clamp(r.faceEffort||0);
+      const sweat=clamp(1+bones[23].position.z/.014);
+      const wet=clamp(.11+.68*sweat+.23*effort+.39*joy+(r.mesh.userData.showcase?.25:0));
+      const blink=clamp((.72-bones[14].scale.y)*1.69);
+      const focus=clamp(1-blink*1.45);
+      const glance=joy*(r.no%2===0?1:-1)*.0016;
+      const gazeX=focus*(T.MathUtils.clamp(bones[21].rotation.y*.063,-.0025,.0025)+glance);
+      const gazeY=focus*(bones[21].position.y*1.35+joy*.00074);
+      u.pose.value.set(blink,clamp((bones[15].scale.y-.2)*1.04+.21*joy),
+        T.MathUtils.clamp(bones[22].position.y-.0018*effort,-.006,.005),gazeX);
+      u.drive.value.set(gazeY,wet,joy,effort);
+      const eyes=u.eyes.value;
+      const trail=eyes.x+eyes.z*1.37;
+      u.drops.value.set(-trail,eyes.y-.009-.017*(.5+.5*Math.sin(t*1.14)),
+        trail*.93,eyes.y-.023-.008*Math.sin(t*.83));
       const root=point.set(0,1.15,0).applyMatrix4(r.mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
       u.coverage.value=r.mesh.material.uniforms.trackNear.value?T.MathUtils.smoothstep(-root.z,1.95,3.35):1;
       count++;
@@ -139,12 +155,13 @@ function faceShader({atlas,landmarks}){
   return new T.ShaderMaterial({
     uniforms:{
       atlas:{value:atlas},pose:{value:new T.Vector4()},coverage:{value:1},
+      drive:{value:new T.Vector4()},drops:{value:new T.Vector4()},
       eyes:{value:new T.Vector4(...landmarks.eyes)},
       lips:{value:new T.Vector2(...landmarks.mouth)},
       tone:{value:new T.Vector3(...landmarks.tone)}
     },
     vertexShader:`
-      uniform vec4 eyes,pose;
+      uniform vec4 eyes,pose,drive;
       uniform vec2 lips;
       varying vec2 coords;
       varying vec3 rest,N,V;
@@ -157,7 +174,10 @@ function faceShader({atlas,landmarks}){
         float brow=front*(1.-smoothstep(.012,.037,length(e-vec2(0.,.018))));
         p.y+=pose.z*brow;
         float focus=front*(1.-smoothstep(.007,.020,length(e)));
-        p.x+=focus*pose.w*.042;
+        p.x+=focus*pose.w;
+        p.y+=focus*drive.x;
+        float corner=front*(1.-smoothstep(.003,.018,length(vec2(abs(p.x)-lips.y,p.y-lips.x))));
+        p.y+=corner*(.0028*drive.z-.0008*drive.w);
         p.y-=focus*pose.x*e.y*.38;
         float jaw=front*(1.-smoothstep(-.018,.005,p.y-lips.x));
         p.y-=jaw*pose.y*.009;
@@ -171,18 +191,34 @@ function faceShader({atlas,landmarks}){
     fragmentShader:`
       uniform float coverage;
       uniform sampler2D atlas;
-      uniform vec4 eyes,pose;
+      uniform vec4 eyes,pose,drive;
       uniform vec3 tone;
+      uniform vec4 drops;
       uniform vec2 lips;
       varying vec2 coords;
       varying vec3 rest,N,V;
+      // Transparent sweat follows the cheek in object space. A narrow light
+      // and a shaded lower rim keep the droplet legible as the player turns.
+      vec3 droplet(vec3 skin,vec2 offset,float radius,float energy){
+        vec2 q=offset/vec2(radius,radius*1.92);
+        q.x*=1.+.55*max(0.,q.y);
+        float d=dot(q,q);
+        float mask=(1.-smoothstep(.67,1.25,d))*energy;
+        float light=1.-smoothstep(.06,.29,length(q-vec2(-.22,.43)));
+        float rim=smoothstep(.46,.93,d)*max(.0,-q.y);
+        return skin*(1.-mask*.27)+mask*(vec3(.71,.80,.84)*light+vec3(.20,.26,.32)*rim+.027);
+      }
       void main(){
         if(coverage<1.&&coverage<=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;
         vec3 pigment=texture2D(atlas,coords).rgb;
         float front=smoothstep(.041,.065,rest.z);
         vec2 e=vec2(abs(rest.x)-eyes.x,rest.y-eyes.y)/eyes.zw;
         e.y-=.29*e.x;
-        float lid=front*pose.x*(1.-smoothstep(.95,1.34,length(e)));
+        float lid=front*smoothstep(.05,.90,pose.x)*(1.-smoothstep(.96,1.36,length(e)));
+        float eyeMask=front*(1.-smoothstep(.7,1.08,length(e)))*(1.-pose.x);
+        vec2 iris=vec2((abs(rest.x)-eyes.x)*sign(rest.x),rest.y-eyes.y);
+        float sparkle=(1.-smoothstep(.0004,.00142,length(iris-vec2(-.0014,.0015))))*eyeMask;
+        pigment+=vec3(.87,.88,.89)*sparkle;
         float lash=1.-smoothstep(.04,.25,abs(e.y+.22-e.x*e.x*.24));
         pigment=mix(pigment,mix(tone*.85,vec3(.022,.009,.011),lash),lid);
         float dx=rest.x/lips.y;
@@ -190,7 +226,8 @@ function faceShader({atlas,landmarks}){
         float width=1.-smoothstep(.68,1.,abs(dx));
         float gap=width*(.00068+pose.y*.0038);
         float line=front*width*(1.-smoothstep(gap*.56,gap+.0007,abs(cut)));
-        pigment=mix(pigment,vec3(.037,.008,.011),line*.9);
+        float teeth=smoothstep(.42,.78,pose.y)*smoothstep(-.0002,.0014,cut);
+        pigment=mix(pigment,mix(vec3(.037,.008,.011),vec3(.87,.76,.66),teeth),line*.91);
         vec3 n=normalize(N),eye=normalize(V);
         float facing=max(0.,dot(n,eye));
         vec3 L=normalize(vec3(-.57,.68,.56));
@@ -201,7 +238,13 @@ function faceShader({atlas,landmarks}){
         vec3 col=pigment*colors;
         float spec=dot(n,normalize(eye+L));
         float sheen=smoothstep(.891,.988,spec);
+        float skinMask=front*(1.-dark)*(1.-eyeMask);
         col+=vec3(.12,.095,.081)*sheen*sheen*(1.-dark*.65);
+        col+=vec3(.145,.119,.104)*skinMask*drive.y*smoothstep(.94,.993,spec);
+        float wet=drive.y*smoothstep(.022,.05,rest.z)*smoothstep(.01,.29,facing);
+        col=droplet(col,rest.xy-drops.xy,.00205,wet);
+        col=droplet(col,rest.xy-drops.zw,.00162,wet*.84);
+        col=droplet(col,rest.xy-vec2(-.024,eyes.y+.035),.00126,skinMask*wet);
         col+=dark*vec3(.043,.046,.069)*smoothstep(.4,.66,key)*(.55+.45*smoothstep(.82,.88,key));
         float rim=(1.-smoothstep(.08,.38,facing));
         col+=rim*vec3(.33,.19,.115)*smoothstep(.31,.83,dot(n,vec3(.8,.55,-.1)));

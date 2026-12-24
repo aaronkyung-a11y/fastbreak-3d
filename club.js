@@ -1,4 +1,4 @@
-import {teams,db,positions,attributes,table,seasonOver} from './league.js';
+import {teams,db,positions,attributes,table,seasonOver,teamFive} from './league.js';
 import {badge,icon} from './marks.js';
 import {starters,teamRatings,incoming} from './squad.js';
 import {recruitment} from './recruit.js';
@@ -10,6 +10,7 @@ import {records} from './records.js';
 const arrow='<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>';
 const boost='<svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m2 18 7-7 4 4 9-10M14 5h8v8"/></svg>';
 const metric=(label,val)=>'<span class="clubMetric"><small>'+label+'</small><strong>'+val+'</strong></span>';
+const seoulNumbers=teamFive(0).map(player=>player.no);
 const badgeSmall=(n)=>n==null?'':badge(n,39);
 const diff=(n)=>n?'<em class="'+(n>0?'pos':'neg')+'">'+(n>0?'+':'')+n+'</em>':'';
 
@@ -50,7 +51,7 @@ function rotation(ctx){
    const old=base[key],value=selected[key];
    return '<div class="clubStat"><span>'+attributes[key]+'</span><strong>'+value+'</strong>'+(comparing?diff(value-old):'')+'<div><i style="width:'+value+'%"></i>'+(comparing?'<s style="left:'+old+'%"></s>':'')+'</div></div>';
  }).join('');
- const face=!whole&&selected.origin===0?[7,11,55].indexOf(selected.no):-1;
+ const face=!whole&&selected.origin===0?seoulNumbers.indexOf(selected.no):-1;
  const view=face<0?'':'<button type="button" data-showcase="'+face+'" aria-haspopup="dialog" class="clubFace" aria-label="'+selected.name+' 3D 선수 보기">3D 보기</button>';
  const who=whole?'선발 평균':comparing?base.name+' '+arrow+' '+player.name:base.name;
  const tip=whole?'선발 5인의 평균 능력치':comparing?positions[slot]+' 선발 교체'+(player.pos!==slot?' · 주 포지션 '+positions[player.pos]:''):'벤치 선수를 선택하면 능력치를 비교합니다.';

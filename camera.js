@@ -208,6 +208,28 @@ function closingShot(lens,camera,g,aspect,dt){
  const span=blend(opening,final,ramp(.38,3.53))+bridge;
  return vfov(span,dist)
 }
+// Keep the actual head joint above the lower third, including while the
+// shoulders rise on a chest tap. Push in from a three-quarter sideline view.
+function frameScorer(lens,camera,g,aspect,head){
+ const shot=g.scorerShot,p=g.players[shot.index];
+ const u=shot.elapsed/shot.duration,travel=ease(u);
+ const yaw=shot.angle+shot.dir*shot.side*(.53-.76*travel);
+ const distance=3.88-.44*travel;
+ const span=Math.max(.92-.24*travel,(.592-.081*travel)/aspect)*p.data.height/200;
+ const target=lens.look;
+ if(head)target.copy(head);
+ else target.set(p.x,p.data.height*.00932,p.z);
+ target.y-=span*.146;
+ const offset=shot.dir*shot.side*span*Math.min(1,aspect)*(.08-.054*travel);
+ target.x+=Math.cos(yaw)*offset;
+ target.z-=Math.sin(yaw)*offset;
+ lens.eye.set(target.x+distance*Math.sin(yaw),target.y-.16+.155*travel,target.z+distance*Math.cos(yaw));
+ lens.kind=8;lens.game=g;lens.q=g.quarter;lens.t=g.time;lens.insert=null;lens.closing=null;
+ camera.position.copy(lens.eye);camera.lookAt(target);
+ camera.userData.ghost=lens.eye.x< -12.73;camera.userData.behindGlass=lens.eye.x>12.73;
+ camera.aspect=aspect;camera.fov=vfov(span,distance);
+ camera.updateProjectionMatrix();camera.updateMatrixWorld()
+}
 // Track the play, rather than every change of dribbling hand. The lens opens
 // during a fast break and tightens again once the offense has settled.
 export class Broadcast {
@@ -217,7 +239,8 @@ export class Broadcast {
   this.eye=new Vector3();this.look=new Vector3();
   this.cover=new Spring();this.margin=0;this.kind=-1;this.q=0;this.game=null;this.t=0;
  }
- frame(camera,g,mode,aspect,dt,zoom,uiChanged){
+ frame(camera,g,mode,aspect,dt,zoom,uiChanged,head=null){
+  if(g.scorerShot)return frameScorer(this,camera,g,aspect,head);
   if(g.opening||g.huddle||g.replay&&mode>=5&&g.angleClip)return frameInsert(this,camera,g,mode,aspect,g.angleClip);
   const returning=!!this.insert;
   this.insert=null;

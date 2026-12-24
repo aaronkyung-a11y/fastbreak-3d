@@ -25,7 +25,7 @@ p{max-width:26em;text-wrap:pretty;word-break:keep-all}a{display:inline-block;col
 // This URL was never in their file lists. Wait for a compatible controller
 // before navigating back to the game, without touching records or other apps.
 const sw=navigator.serviceWorker;
-const go=()=>location.replace('./index.html?menu=800');
+const go=()=>location.replace('./index.html?menu=810');
 function retry(){
  document.getElementById('status').textContent='메뉴 업데이트가 지연되고 있습니다. 인터넷 연결을 확인한 후 다시 시도하세요. 구단 기록은 유지됩니다.';
  document.getElementById('retry').hidden=false

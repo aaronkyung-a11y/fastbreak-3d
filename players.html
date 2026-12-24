@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090f19">
+<title>FASTBREAK 3D · 서울 선발 5인</title>
+<style>
+@font-face{font-family:Brand;src:url(brand.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#070f1c;color:#fff;font:600 16px/1.6 system-ui,sans-serif;letter-spacing:-.035em}
+main{min-height:100vh;min-height:100dvh;display:grid;align-content:center;padding:32px 8vw;background:linear-gradient(90deg,#060e1df7 0%,#071324a9 55%,#07132444),url(launch.webp) 71% 28% / cover}
+h1{font:italic 900 clamp(48px,10vw,104px)/.92 Brand,sans-serif;margin:0;letter-spacing:-.035em}b{color:#ff4b2a}
+p{max-width:26em;text-wrap:pretty;word-break:keep-all}a{display:inline-block;color:white;background:#e53c20;border-radius:6px;padding:11px 22px;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<h1>FAST<b>BREAK</b></h1>
+<p id="status" role="status">선수 다섯 명을 불러오고 있습니다.</p>
+<div id="retry" hidden><a href="./players.html">다시 시도</a></div>
+<noscript>게임을 실행하려면 자바스크립트를 켜 주세요.</noscript>
+</main>
+<script>
+// A V8.0 controller can otherwise open the old three-player dialog
+// before its background update completes. Do not modify career data.
+const sw=navigator.serviceWorker;
+const go=()=>location.replace('./#players');
+if(!sw?.controller)go();
+else{
+ let finished=false;
+ const retry=()=>{
+   if(finished)return;
+   document.getElementById('status').textContent='최신 선수를 불러오지 못했습니다. 인터넷 연결 후 다시 시도하세요.';
+   document.getElementById('retry').hidden=false
+ };
+ const timer=setTimeout(retry,18000);
+ const ping=()=>sw.controller?.postMessage({type:'FASTBREAK_MENU_CHECK'});
+ sw.addEventListener('message',e=>{
+   if(finished||e.source!==sw.controller||e.data?.type!=='FASTBREAK_MENU_READY')return;
+   const [major,minor]=String(e.data.version).split('.').map(Number);
+   if(major>8||major===8&&minor>=1){
+     finished=true;clearTimeout(timer);go()
+   }
+ });
+ sw.addEventListener('controllerchange',ping);
+ ping();
+ sw.register('./sw.js',{scope:'./',updateViaCache:'none'})
+   .then(reg=>{if(!finished&&!reg.installing&&!reg.waiting)return reg.update()})
+   .then(ping).catch(retry)
+}
+</script>
+</body>
+</html>

@@ -5,8 +5,7 @@ import {teamFive,positions,attributes,franchises} from './league.js';
 import {drawCrest} from './insignia.js';
 import {icon} from './marks.js';
 
-const starters=teamFive(0);
-const lineup=[starters[0],starters[1],starters[4]];
+const lineup=teamFive(0);
 const artwork=data=>'./faces/'+data.surname.toLowerCase()+'.webp';
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const paths={
@@ -17,7 +16,7 @@ const paths={
 function control(key,label){
   return `<button type="button" data-tool="${key}" aria-label="${label}" title="${label}">
     <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[key]}"/></svg>
-    ${key==='spin'?label:''}</button>`;
+    ${key==='spin'?'<b>'+label+'</b>':''}</button>`;
 }
 
 function panel(){
@@ -28,12 +27,17 @@ function panel(){
     <button type="button" class="fsClose" aria-label="닫기" autofocus>${icon('cross',22)}</button>
     <div class="fsStage">
       <div class="fsDigits" aria-hidden="true"></div>
+      <div class="fsFloor" aria-hidden="true"></div>
       <div class="fsStill" hidden><img alt=""></div>
       <canvas class="fsModel" role="img" tabindex="0" aria-describedby="fsHelp"></canvas>
       <div class="fsClub"><canvas width="128" height="128" aria-hidden="true"></canvas>SEOUL FALCONS</div>
+      <button type="button" class="fsCelebrate" data-tool="celebrate" title="득점 세리머니 재생">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2v12l11-6z"/></svg>세리머니
+      </button>
       <div class="fsActions">
         <span id="fsHelp">드래그로 회전 · 휠 또는 두 손가락으로 확대</span>
-        <div class="fsTools">
+        <div class="fsTools" role="group" aria-label="3D 시점">
+          <button type="button" class="fsFrame" data-tool="frame">전신 보기</button>
           ${control('spin','자동 회전')}${control('minus','축소')}${control('plus','확대')}${control('reset','시점 초기화')}
         </div>
       </div>
@@ -83,6 +87,33 @@ function cpuPreview(canvas){
     forceContextLoss(){}
   }
 }
+const wideZoom=.25;
+// The renderer and its software counterpart both use a centred perspective.
+// Leave room below the shoes for the toolbar without offsetting the projection.
+export function frameShowcase(camera,target,head,unit,yaw,pitch,zoom,bar){
+  const top=.042;
+  const room=Math.max(.47,1-top-bar);
+  const wide=Math.max(2.26/room,1.04/camera.aspect);
+  const full=clamp((1/zoom-1)/(1/wideZoom-1),0,1);
+  // On tall stages even a profile view must leave space behind the hair.
+  const span=Math.max(.364,.263/camera.aspect,.626/zoom+(wide-.626/wideZoom)*full);
+  const distance=span*unit/(2*Math.tan(camera.fov*Math.PI/360));
+  const tilt=pitch*(1-.71*full);
+  const bodyY=1.01+(top-bar)*wide*.5;
+  // Track the animated head at portrait distance, then anchor the wide
+  // camera to the floor so a breathing cycle never moves the feet.
+  const faceY=head.y-Math.max(0,.395*span-.123)*unit;
+  target.set(
+    head.x*(1-full),
+    faceY+(bodyY*unit-faceY)*full,
+    head.z*(1-full)+.045*unit*full
+  );
+  camera.position.set(Math.sin(yaw)*Math.cos(tilt),Math.sin(tilt),Math.cos(yaw)*Math.cos(tilt))
+    .multiplyScalar(distance).add(target);
+  camera.lookAt(target);
+  camera.updateMatrixWorld();
+}
+
 export function openShowcase(start=0){
   if(document.querySelector('dialog.fbShow[open]'))return;
   if(!document.querySelector('link[rel="stylesheet"][href*="showcase.css"]')){
@@ -98,8 +129,11 @@ export function openShowcase(start=0){
     img.onerror=()=>img.hidden=true;
   }
   const spin=find('[data-tool="spin"]'),compare=find('.fsCompare');
-  let court=false;
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(27,1,.04,9);
+  const celebrate=find('.fsCelebrate');
+  const framing=find('.fsFrame'),tools=find('.fsTools'),actions=find('.fsActions');
+  const reduceMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  let court=false,bar=.14;
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(27,1,.04,18);
   const head=new T.Vector3(), target=new T.Vector3();
   const fill=new T.HemisphereLight(0xfff9f5,0xbab7d0,1.76);
   const key=new T.DirectionalLight(0xffeddb,2.1),rim=new T.DirectionalLight(0x9aceff,2.3);
@@ -114,11 +148,21 @@ export function openShowcase(start=0){
     rotating=enabled;
     spin.setAttribute('aria-pressed',String(enabled));
   }
+  function setZoom(value){
+    zoom=clamp(value,wideZoom,1.8);
+    const wide=zoom<=.32;
+    if(wide!==stage.classList.contains('fsWide')){
+      stage.classList.toggle('fsWide',wide);
+      framing.textContent=wide?'얼굴 보기':'전신 보기';
+    }
+    if(reduceMotion)scale=zoom;
+  }
   function reset(){
     auto(false);
     yaw=-.47;
     pitch=.035;
-    zoom=1;
+    setZoom(1);
+    if(reduceMotion){angle=yaw;tilt=pitch}
     pointers.clear();
   }
   function identify(){
@@ -128,22 +172,28 @@ export function openShowcase(start=0){
   }
   picture.onerror=()=>{picture.hidden=true;identify()};
   function showArt(active){
-    canvas.hidden=find('.fsActions').hidden=active;
+    canvas.hidden=actions.hidden=celebrate.hidden=active;
     still.hidden=!active;
     stage.classList.toggle('fsArt',active);
     mode.textContent=active?'3D 보기':'원화 보기';
     identify();
     if(active)cancelAnimationFrame(frame);
     else if(!disposed){
-      last=0;
+      last=0;resize();
       frame=requestAnimationFrame(render);
     }
   }
   function choose(index){
     const data=Number.isInteger(index)&&lineup[index]||lineup[0];
+    // Preserve orbit and framing across roster changes for a like-for-like view.
+    if(!actor){
+      reset();
+      angle=yaw;tilt=pitch;scale=zoom;
+    }
     actor={team:0,slot:data.pos,data,showcase:true,x:0,z:0,vx:0,vz:0,fx:0,fz:1,
       energy:100,action:'idle',anim:0,duration:0,jump:0,beat:.27,hand:1};
     subject=[actor];
+    celebrate.disabled=false;
     find('.fsDigits').textContent=String(data.no).padStart(2,'0');
     find('.fsProfile').innerHTML=`
       <div><div class="fsName">${data.name}</div>
@@ -160,13 +210,16 @@ export function openShowcase(start=0){
     high=false;
     identify();
     canvas.setAttribute('aria-label',franchises[0].name+' '+data.name+' 3D 모델');
-    reset();
-    angle=yaw;tilt=pitch;scale=zoom;
   }
   function resize(){
     if(!renderer||disposed)return;
     const w=stage.clientWidth,h=stage.clientHeight;
     if(!w||!h)return;
+    if(!actions.hidden){
+      const edge=actions.offsetTop+tools.offsetTop;
+      bar=clamp((h-edge)/h+.026,.09,.43);
+      stage.style.setProperty('--shoe-edge',(bar+.045)*100+'%');
+    }
     camera.aspect=w/h;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(1900000/(w*h))));
@@ -199,23 +252,24 @@ export function openShowcase(start=0){
       if(rotating)yaw+=dt*.49;
       angle+=(yaw-angle)*ease;
       tilt+=(pitch-tilt)*ease;
-      scale+=(zoom-scale)*ease;
+      // Move in log space so a single tap glides through the entire range.
+      scale*=Math.pow(zoom/scale,1-Math.exp(-dt*10));
+      if(Math.abs(zoom-scale)<.0003)scale=zoom;
       key.position.set(-3.4+.78*Math.sin(now*.59),4,4);
       // A hidden fixation point keeps the eyes active without a ball in frame.
       ball.x=-.73+.32*Math.sin(now*.75);
       ball.y=1.46+.041*Math.sin(now*.88);
+      if(actor.reaction){
+        const t=(now-actor.reaction.at)/actor.reaction.life;
+        const smooth=x=>(x=clamp(x,0,1),x*x*(3-2*x));
+        actor.scorerReaction=smooth(t/.21)*(1-smooth((t-.52)/.44));
+        ball.x+=actor.scorerReaction*(actor.slot%2?1.56:-.98);
+        ball.y+=actor.scorerReaction*.37;
+        if(t>=1){actor.reaction=null;celebrate.disabled=false}
+      }
       athletes.update(subject,ball,dt,now,false);
       athletes.headAt(0,head);
-      // Dolly around the current head joint to preserve framing across heights.
-      const unit=actor.data.height/200;
-      const span=.626*unit/scale;
-      const distance=span/(2*Math.tan(camera.fov*Math.PI/360));
-      target.copy(head);
-      target.y-=Math.max(0,span*.395-.123*unit);
-      camera.position.set(Math.sin(angle)*Math.cos(tilt),Math.sin(tilt),Math.cos(angle)*Math.cos(tilt))
-        .multiplyScalar(distance).add(target);
-      camera.lookAt(target);
-      camera.updateMatrixWorld();
+      frameShowcase(camera,target,head,actor.data.height/200,angle,tilt,scale,bar);
       const detailed=athletes.detail(camera,true,false,court)>0;
       if(detailed!==high){high=detailed;identify()}
       renderer.render(scene,camera);
@@ -223,7 +277,7 @@ export function openShowcase(start=0){
     }catch(err){console.warn('선수 사진으로 전환합니다.',err);fallback()}
   }
   const observer=new ResizeObserver(resize);
-  function magnify(ratio){zoom=clamp(zoom*ratio,.53,1.8)}
+  function magnify(ratio){setZoom(zoom*ratio)}
   function distance(){
     const [a,b]=pointers.values();
     return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
@@ -280,6 +334,12 @@ export function openShowcase(start=0){
     }
     else if(button.dataset.index!=null)choose(+button.dataset.index);
     else switch(button.dataset.tool){
+      case 'celebrate':
+        auto(false);
+        actor.reaction={kind:actor.slot>2?'chest':'pump',at:now,life:1.34};
+        celebrate.disabled=true;
+        break;
+      case 'frame':setZoom(zoom<=.32?1:wideZoom);break;
       case 'spin':auto(!rotating);break;
       case 'minus':magnify(1/1.2);break;
       case 'plus':magnify(1.2);break;

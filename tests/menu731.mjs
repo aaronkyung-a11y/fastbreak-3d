@@ -67,6 +67,7 @@ await upgrade('https://example.com/fastbreak-3d/','7.2.0',false);
 await upgrade('https://example.com/','7.3.0',false);
 await upgrade('https://example.com/fastbreak-3d/','7.2.0',true);
 await upgrade('https://example.com/fastbreak-3d/','7.3.1',false);
+await upgrade('https://example.com/fastbreak-3d/','8.0',false);
 const boot=entry.match(/<script>([\s\S]+?)<\/script>/)[1];
 for(const old of [false,true]){
  let next=null,extra=false;
@@ -86,3 +87,24 @@ for(const old of [false,true]){
  assert(next.startsWith('./index.html?menu='))
 }
 console.log('PASS: V7.2 and V7.3 menu upgrade, stale deploy guard, offline launch, preserved other caches, client handoff');
+
+// On a previously installed V8.0 app the new player link must not open a
+// stale three-person roster. Only redirect once the new worker controls it.
+const playerBoot=read('players.html').match(/<script>([\s\S]+?)<\/script>/)[1];
+for(const old of [false,true]){
+ let visits=0;
+ const listeners={};
+ function controller(version){
+   return {postMessage(){listeners.message({source:this,data:{type:'FASTBREAK_MENU_READY',version}})}}
+ }
+ const sw={controller:old?controller('8.0'):null,addEventListener:(k,f)=>listeners[k]=f,register:async()=>({update:async()=>{}})};
+ vm.runInNewContext(playerBoot,{navigator:{serviceWorker:sw},location:{replace:u=>{visits++;assert.equal(u,'./#players')}},setTimeout:()=>1,clearTimeout:()=>{}});
+ if(old){
+   await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(visits,0);
+   sw.controller=controller('8.1');listeners.controllerchange();
+   listeners.controllerchange();
+ }
+ assert.equal(visits,1);
+}
+console.log('PASS: direct player link waits for the five-player version');

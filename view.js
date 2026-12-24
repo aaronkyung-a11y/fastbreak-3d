@@ -213,7 +213,15 @@ export async function makeView(){
     }
   }
   const ar=width/height,b=g.ball;
-  lens.frame(camera,g,view,ar,dt,zoom,force);
+  // Sample the animated head before framing the scorer on either renderer.
+  // A close shot uses a conventional lens, without foreground transparency.
+  let head=null;
+  if(g.scorerShot){
+    (athletes?.update||soft.rehearse)(g.players,b,poseDt,g.time,false,g);
+    head=(athletes||soft).headAt(g.scorerShot.index,portraitPoint);
+    poseDt=0;
+  }
+  lens.frame(camera,g,view,ar,dt,zoom,force,head);
   const kind=lens.kind;camera.userData.cinema=kind===4;
   if(g.orbit&&(g.orbit.close||g.skillGroup!==4))closeShot(g,ar);
    rx=camera.matrixWorld.elements[0];rz=camera.matrixWorld.elements[2];
@@ -223,7 +231,7 @@ export async function makeView(){
     if(mark){ring.position.set(mark.x,0,mark.z);ring.children[1].material.color.set(mark.team?0x57c5ff:0xff461a)}
     other.visible=!g.training&&g.manual&&b.owner>=0&&b.owner!==selected;if(other.visible)other.position.set(g.players[b.owner].x,0,g.players[b.owner].z);
     arena.update(g.time,g.shotClock,b,camera.userData.ghost,camera.userData.behindGlass,g);
-    athletes.update(g.players,b,poseDt,g.time,kind===4,g);
+    if(!g.scorerShot)athletes.update(g.players,b,poseDt,g.time,kind===4,g);
     athletes.detail(camera);
     renderer.render(scene,camera);
   }else{

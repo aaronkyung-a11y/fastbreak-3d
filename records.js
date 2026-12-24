@@ -1,3 +1,4 @@
+import {portraitStyle} from './portraits.js';
 import {teams,table,opponent,seasonOver,tactics,db} from './league.js';
 import {badge,currency,icon} from './marks.js';
 
@@ -70,9 +71,8 @@ function highlight(club) {
   const earned=games.reduce((n,m)=>n+m.reward,0);
   let banner='';
   if(player&&star.pts>0) {
-    const cell=Number(player.id.slice(1))+(player.id[0]==='s'?9:0);
     const round=games.indexOf(leader);
-    banner='<div class="recapLeader"><span aria-hidden="true" class="recapFace" style="background-position:'+((cell%4)*100/3)+'% '+(Math.floor(cell/4)*25)+'%"></span>'+
+    banner='<div class="recapLeader"><span aria-hidden="true" class="recapFace" style="'+portraitStyle(player)+'"></span>'+
       '<div><span class="recapKicker">시즌 한 경기 최다 득점</span><h3>'+player.name+'</h3><small>'+
       (round===6?'결승':'정규 시즌 '+(round+1)+'경기')+' · '+teams[leader.opp].short+'전</small></div>'+
       '<b class="recapPoints">'+star.pts+'<small>점</small></b></div>';

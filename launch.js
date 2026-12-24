@@ -1,7 +1,7 @@
 import {franchises,teamFive,positions,tactics,selectClub} from './league.js';
 import {crest,icon} from './marks.js';
 import {drawCrest} from './insignia.js';
-import {openPreferences} from './preferences.js?fb=8.0';
+import {openPreferences} from './preferences.js?fb=8.1';
 import {records,emptySlot,erase,openCareer,ChangedRecord} from './careers.js';
 
 const $=k=>document.getElementById(k),panel=$('instructions');
@@ -175,7 +175,7 @@ async function start(slot,restart=false){
  entering=true;$('lobby').setAttribute('aria-busy','true');report('선수단을 준비하고 있습니다',0);
  try{
    selectClub(slot.team);
-   const {boot}=await import('./app.js?fb=8.0');
+   const {boot}=await import('./app.js?fb=8.1');
    $('app').hidden=false;
    document.documentElement.style.setProperty('--team-color',franchises[slot.team].color);
    await boot();
