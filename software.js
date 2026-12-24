@@ -34,6 +34,83 @@ function prepare(geometry,boneCount){
     width:0,height:0,scale:1,left:0,top:0,ax:0,ay:0,radius:1,
     sample:new Float64Array(boneCount*10),snap:new Float64Array(boneCount*10),pixels:null,reuse:false};
 }
+// Non-WebGL cameras use the same head, UVs, joints and depth surface.
+// Read each local atlas once, then project the mesh alongside the kit.
+const cpuHeads=new WeakMap();
+function headTile(mesh,a,mat,hw,hh){
+ const g=mesh.geometry,u=mesh.material.uniforms;
+ let t=cpuHeads.get(g);
+ if(!t){
+   const image=u.atlas.value.image;
+   const c=document.createElement('canvas');
+   c.width=image.width;c.height=image.height;
+   const ctx=c.getContext('2d',{willReadFrequently:true});
+   ctx.drawImage(image,0,0);
+   const arr=()=>new Float32Array(g.attributes.position.count);
+   t={x:arr(),y:arr(),z:arr(),l:arr(),glint:arr(),uv:g.attributes.uv.array,
+     indices:g.index.array,map:new Uint32Array(ctx.getImageData(0,0,c.width,c.height).data.buffer),w:c.width,h:c.height};
+   cpuHeads.set(g,t);
+ }
+ const {x,y,z,l,glint}=t,m=mat.elements;
+ const po=g.attributes.position.array,no=g.attributes.normal.array;
+ const eye=u.eyes.value,lip=u.lips.value,pose=u.pose.value;
+ const cap=n=>Math.min(1,Math.max(0,n));
+ const inv=1/Math.hypot(m[3],m[7],m[11]);
+ for(let j=0,k=0;j<x.length;j++,k+=3){
+   let X=po[k],Y=po[k+1],Z=po[k+2];
+   if(Z>.037){
+     const dx=Math.abs(X)-eye.x,dy=Y-eye.y;
+     const front=cap((Z-.037)*36),blink=front*cap((.022-Math.hypot(dx,dy))*76);
+     Y+=pose.z*front*cap((.034-Math.hypot(dx,dy-.019))*50)-blink*pose.x*dy*.83;
+     X+=pose.w*blink*.042;
+     const jaw=front*cap((lip.x+.005-Y)*47);
+     Y-=jaw*pose.y*.009;Z-=jaw*pose.y*.003;
+   }
+   const d=m[3]*X+m[7]*Y+m[11]*Z+m[15];
+   z[j]=d;
+   x[j]=(hw*(1+(m[0]*X+m[4]*Y+m[8]*Z+m[12])/d)-a.left)*a.scale-.5;
+   y[j]=(hh*(1-(m[1]*X+m[5]*Y+m[9]*Z+m[13])/d)-a.top)*a.scale-.5;
+   const nx=no[k],ny=no[k+1],nz=no[k+2];
+   const vx=(m[0]*nx+m[4]*ny+m[8]*nz)*inv/clipScaleX;
+   const vy=(m[1]*nx+m[5]*ny+m[9]*nz)*inv/clipScaleY;
+   const vz=-(m[3]*nx+m[7]*ny+m[11]*nz)*inv;
+   l[j]=-.534*vx+.65*vy+.543*vz;
+   const spec=cap((-.31*vx+.36*vy+.879*vz-.877)*8.13);
+   glint[j]=spec*spec*21+cap((.29-vz)*4)*cap(.7*vy+.67*Math.abs(vx))*71;
+ }
+ return t;
+}
+let clipScaleX=1,clipScaleY=1;
+function paintHead(a,depth){
+ const {width,height,pixels}=a;
+ const {indices,x,y,z,l,glint,uv,w,h,map}=a.face;
+ for(let j=0;j<indices.length;j+=3){
+   const A=indices[j],B=indices[j+1],C=indices[j+2];
+   const ax=x[A],ay=y[A],bx=x[B],by=y[B],cx=x[C],cy=y[C];
+   const d=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
+   if(d>=-.0001)continue;
+   const x0=Math.max(1,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(width-2,Math.max(ax,bx,cx));
+   const y0=Math.max(1,Math.ceil(Math.min(ay,by,cy))),y1=Math.min(height-2,Math.max(ay,by,cy));
+   for(let Y=y0;Y<=y1;Y++)for(let X=x0;X<=x1;X++){
+     const f=((by-cy)*(X-cx)+(cx-bx)*(Y-cy))/d,g=((cy-ay)*(X-cx)+(ax-cx)*(Y-cy))/d,k=1-f-g;
+     if(f<-.00001||g<-.00001||k<-.00001)continue;
+     const o=Y*width+X,zz=f*z[A]+g*z[B]+k*z[C];
+     if(zz>=depth[o])continue;
+     depth[o]=zz;
+     const s=(f*uv[2*A]+g*uv[2*B]+k*uv[2*C])*w/65536|0;
+     const t=(f*uv[2*A+1]+g*uv[2*B+1]+k*uv[2*C+1])*h/65536|0;
+     const tex=map[t*w+s],key=f*l[A]+g*l[B]+k*l[C];
+     const lit=key<-.27?.61:key<.16?.865:1.02;
+     const shine=f*glint[A]+g*glint[B]+k*glint[C];
+     const edge=(tex&255)<53&&key>.43?19:0;
+     const r=Math.min(255,(tex&255)*lit*1.017+shine+edge);
+     const green=Math.min(255,((tex>>8)&255)*lit+shine*.88+edge);
+     const b=Math.min(255,((tex>>16)&255)*lit+shine*.93+edge*1.35);
+     pixels[o]=0xff000000|b<<16|green<<8|r;
+   }
+ }
+}
+
 function render(a,depth) {
  const {width,height,x,y,z,light,palette,indices,radius}=a,offset=0,STRIDE=width;
  const area=width*height;
@@ -41,7 +118,7 @@ function render(a,depth) {
  const rgba=a.pixels;
  rgba.fill(0,0,area);depth.fill(999,0,area);
  const xmax=width-2,ymax=height-2;
- for(let tri=0;tri<indices.length;tri+=3){
+ for(let tri=0;tri<a.limit;tri+=3){
    const i=indices[tri],j=indices[tri+1],k=indices[tri+2];
    const x0=x[i],y0=y[i],x1=x[j],y1=y[j],x2=x[k],y2=y[k];
    const abx=x1-x0,aby=y1-y0,acx=x2-x0,acy=y2-y0,det=abx*acy-aby*acx;
@@ -66,6 +143,7 @@ function render(a,depth) {
      }
    }
  }
+ if(a.face)paintHead(a,depth);
  // Emit silhouettes directly into transparent neighbors. The depth map
  // remains intact, so ink pixels never grow into an already drawn surface.
  for(let py=1;py<height-1;py++){
@@ -185,6 +263,7 @@ export function softwareSkin(c){
    visibleBall=!!ball&&(tile??=ballLayer(c)).project(ball,camera,w,h,dpr);
    batch.length=0;frame++;
    const eye=camera.matrixWorld.elements;
+   clipScaleX=camera.projectionMatrix.elements[0];clipScaleY=camera.projectionMatrix.elements[5];
    clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
    dx=-.38+.26*eye[8];dy=.615+.24*eye[9];dz=.27+.26*eye[10];
  }
@@ -196,7 +275,10 @@ export function softwareSkin(c){
      a.blit=()=>c.drawImage(surface,a.ax,a.ay,a.width,a.height,a.left,a.top,a.width/a.scale,a.height/a.scale);
      memo.set(rig.geometry,a);
    }
-   a.opacity=opacity;
+   const head=rig.userData.activeHead;
+   const limit=Math.min(rig.geometry.drawRange.count,a.indices.length);
+   if(a.limit!==limit)a.cacheable=false;
+   a.limit=limit;a.opacity=opacity;
    const {positions:pos,normals:normal,bones:joints,weights,count,x,y,z,light}=a;
    const mats=rig.skeleton.bones;
    if(mats.length>matrices.length){
@@ -260,7 +342,8 @@ export function softwareSkin(c){
        py+=mix*(n[1]*u+n[5]*v+n[9]*t+n[13]-py);
        shade+=mix*(normal[j]*lit[k]+normal[j+1]*lit[k+1]+normal[j+2]*lit[k+2]-shade);
      }
-     if(d<.24)return true;
+     if(d<.24&&!rig.userData.showcase)return true;
+     if(d<.04)d=.04;
      const inv=1/d;
      const a=x[i]=hw*(1+px*inv);
      const f=y[i]=hh*(1-py*inv);
@@ -279,6 +362,7 @@ export function softwareSkin(c){
    a.snap.set(samples);
    a.cacheable=left>=-2&&top>=-2&&right<=w+2&&bot<=h+2;
    for(let i=0;i<count;i++){x[i]=(x[i]-left)*scale-.5;y[i]=(y[i]-top)*scale-.5}
+   a.face=head?headTile(head,a,matrices[1],hw,hh):null;
    batch.push(a);
    return a.blit;
  }

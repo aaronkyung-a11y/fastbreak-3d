@@ -50,13 +50,15 @@ function rotation(ctx){
    const old=base[key],value=selected[key];
    return '<div class="clubStat"><span>'+attributes[key]+'</span><strong>'+value+'</strong>'+(comparing?diff(value-old):'')+'<div><i style="width:'+value+'%"></i>'+(comparing?'<s style="left:'+old+'%"></s>':'')+'</div></div>';
  }).join('');
+ const face=!whole&&selected.origin===0?[7,11,55].indexOf(selected.no):-1;
+ const view=face<0?'':'<button type="button" data-showcase="'+face+'" aria-haspopup="dialog" class="clubFace" aria-label="'+selected.name+' 3D 선수 보기">3D 보기</button>';
  const who=whole?'선발 평균':comparing?base.name+' '+arrow+' '+player.name:base.name;
  const tip=whole?'선발 5인의 평균 능력치':comparing?positions[slot]+' 선발 교체'+(player.pos!==slot?' · 주 포지션 '+positions[player.pos]:''):'벤치 선수를 선택하면 능력치를 비교합니다.';
  return '<div class="clubLineHead"><div><h2>'+(started&&!game.finished?'다음 경기 선발':'선발 라인업')+'<span>OVR <b>'+five.ovr+'</b></span></h2><small>'+match+'</small></div>'+
  '<div class="fiveActions">'+(undo?action('revertFive','','실행 취소','undoFive'):'')+action('autoFive','',boost+'추천 선발','recommend')+'</div></div>'+
  '<div class="rosterFive">'+startersHTML+'</div>'+
  '<div class="clubLower"><section class="clubReserve"><div class="clubSectionTitle"><h3>벤치 <small>'+bench.length+'명</small></h3>'+(live?'<small>다음 경기 준비</small>':action('scout','',icon('scout',15)+'선수 영입','hireNow'))+'</div><div class="reserveBoard">'+board+'</div><h3 class="rotHead">'+(live?'다음 경기 교체 방식':'교체 방식')+'</h3>'+rotationBar(club.rotation,action)+'</section>'+
- '<section class="clubCompare"><div class="clubSectionTitle"><h3>'+who+'</h3>'+action('avgFive','',icon(whole?'human':'stats',17)+(whole?'개인 능력':'선발 평균'),'averageBtn')+'</div>'+
+ '<section class="clubCompare"><div class="clubSectionTitle"><h3>'+who+view+'</h3>'+action('avgFive','',icon(whole?'human':'stats',17)+(whole?'개인 능력':'선발 평균'),'averageBtn')+'</div>'+
  '<div class="clubTip">'+tip+'</div>'+(!whole?ctx.showSignature(selected):'')+
  (!whole&&!live?'<div class="formHint">경기 시작 체력 '+Math.round(readiness(club,selected.id))+'%</div>':'')+
  (comparing&&!registered.includes(player.id)?action('priority',player.id,'벤치 등록 · '+db[registered.at(-1)].name+' 제외','soft reserveAdd'):'')+'<div class="clubValues">'+values+'</div>'+

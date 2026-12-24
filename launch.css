@@ -232,3 +232,18 @@
  #titleView .openingCopy{margin-top:0}#titleView .edition{position:static;margin-top:10px}
  #titleView .startStack{width:min(100%,310px)}
 }
+#lobby #showFaces{background:#142339de;border-color:#ffb59991;color:#fff4eb}
+#lobby #showFaces:hover{background:#903624}
+#lobby #showFaces svg{color:#ff8b63}
+[data-showcase][aria-busy=true]{cursor:progress;opacity:.7}
+.clubSectionTitle .clubFace{border:1px solid #ff906778;color:#ffb998;background:#ff855817;padding:0 9px;height:29px;border-radius:5px;font-size:12px;white-space:nowrap}
+.clubSectionTitle .clubFace:hover{background:#99341e;color:white}
+@media(max-width:435px){
+ #lobby .lobbyMark img{width:30px}
+ #lobby .lobbyTools button{height:39px;padding:0 8px;font-size:12px;gap:4px}
+ #lobby .lobbyTools{gap:5px}
+}
+@media(max-width:365px){
+ #lobby .lobbyTools button{padding:0 7px}
+ #lobby .lobbyTools button:not(#showFaces) svg{display:none}
+}

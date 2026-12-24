@@ -1,13 +1,13 @@
 // Scope every cache to this game. Keep the new menu and all modules in one build.
-const version='7.3.1',prefix='fastbreak:'+self.registration.scope+':',cacheName=prefix+version;
-const files=["menu.html","careers.js","preferences.js","preferences.css","squad-1.webp","squad-2.webp","squad-3.webp","app-192.png","app-512.png","touch-180.png","angles.js","app.js","arena.js","ball.js","booth.js","brand.svg","brand.woff2","broadcast.css","camera.js","cinema.css","club.css","club.js","coaching.js","commentary.js","director.js","fallback.js","game.css","house.js","index.html","insignia.js","kr.woff2","launch.css","launch.js","launch.webp","league.js","manifest.webmanifest","marks.js","motion.js","office.css","office.js","opening.js","outro.js","players.js","portraits.png","practice.css","practice.js","prime.css","rally.mp3","records.css","records.js","recruit.css","recruit.js","replay.css","replay.js","rim.js","rules.css","shooting.js","sideline.js","sim.js","skills.js","software.js","sound.js","sport.woff2","squad.js","stands.png","study.css","table.js","telecast.css","telecast.js","three.core.js","three.module.js","tip.js","view.js","whistle.js"];
+const version='8.0',prefix='fastbreak:'+self.registration.scope+':',cacheName=prefix+version;
+const files=["menu.html","careers.js","preferences.js","preferences.css","squad-1.webp","squad-2.webp","squad-3.webp","app-192.png","app-512.png","touch-180.png","angles.js","app.js","arena.js","ball.js","booth.js","brand.svg","brand.woff2","broadcast.css","camera.js","cinema.css","club.css","club.js","coaching.js","commentary.js","director.js","fallback.js","game.css","house.js","index.html","insignia.js","kr.woff2","launch.css","launch.js","launch.webp","league.js","manifest.webmanifest","marks.js","motion.js","office.css","office.js","opening.js","outro.js","players.js","portraits.png","practice.css","practice.js","prime.css","rally.mp3","records.css","records.js","recruit.css","recruit.js","replay.css","replay.js","rim.js","rules.css","shooting.js","sideline.js","sim.js","skills.js","software.js","sound.js","sport.woff2","squad.js","stands.png","study.css","table.js","telecast.css","telecast.js","three.core.js","three.module.js","tip.js","view.js","whistle.js","detail.js","showcase.js","showcase.css","faces/carter.glb","faces/carter.webp","faces/han.glb","faces/han.webp","faces/kang.glb","faces/kang.webp"];
 const urlFor=path=>new URL(path,self.registration.scope).href;
 const home=urlFor('index.html'),menu=urlFor('menu.html'),urls=new Set(files.map(urlFor));
-const changed=new Set(['index.html','menu.html','launch.js','launch.css','app.js','booth.js','club.js','preferences.js','preferences.css','careers.js']);
+const changed=new Set(['software.js','fallback.js','players.js','view.js','detail.js','showcase.js','showcase.css','index.html','menu.html','launch.js','launch.css','app.js','booth.js','club.js','preferences.js','preferences.css','careers.js']);
 async function install(){
  const cache=await caches.open(cacheName);
  // Only reuse byte-identical static art, fonts and the 3D engine from known builds.
- const prior=(await caches.keys()).filter(k=>k===prefix+'7.3.0'||k===prefix+'7.2.0').sort().pop();
+ const prior=(await caches.keys()).filter(k=>k===prefix+'7.3.1'||k===prefix+'7.3.0'||k===prefix+'7.2.0').sort().pop();
  const old=prior?await caches.open(prior):null;
  const missing=[];
  await Promise.all(files.map(async name=>{

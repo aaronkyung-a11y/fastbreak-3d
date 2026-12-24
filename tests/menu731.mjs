@@ -32,7 +32,7 @@ async function upgrade(scope,oldVer,stale){
  await before.put(scope+'index.html',new Response('OLD MATCH'));
  await before.put(scope+'stands.png',new Response('SAME ART'));
  const fetchResource=async url=>{
-   const filename=new URL(url).pathname.split('/').pop();
+   const filename=url.slice(scope.length).split('?')[0];
    if(stale&&filename==='index.html')return new Response('OLD MATCH');
    assert(assets.includes(filename),filename);
    return new Response(filename==='index.html'?screen:filename)
@@ -66,6 +66,7 @@ async function upgrade(scope,oldVer,stale){
 await upgrade('https://example.com/fastbreak-3d/','7.2.0',false);
 await upgrade('https://example.com/','7.3.0',false);
 await upgrade('https://example.com/fastbreak-3d/','7.2.0',true);
+await upgrade('https://example.com/fastbreak-3d/','7.3.1',false);
 const boot=entry.match(/<script>([\s\S]+?)<\/script>/)[1];
 for(const old of [false,true]){
  let next=null,extra=false;

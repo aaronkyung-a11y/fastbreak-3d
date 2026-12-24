@@ -224,6 +224,7 @@ export async function makeView(){
     other.visible=!g.training&&g.manual&&b.owner>=0&&b.owner!==selected;if(other.visible)other.position.set(g.players[b.owner].x,0,g.players[b.owner].z);
     arena.update(g.time,g.shotClock,b,camera.userData.ghost,camera.userData.behindGlass,g);
     athletes.update(g.players,b,poseDt,g.time,kind===4,g);
+    athletes.detail(camera);
     renderer.render(scene,camera);
   }else{
     const start=performance.now();

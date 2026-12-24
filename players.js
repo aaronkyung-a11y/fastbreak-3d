@@ -1,4 +1,5 @@
 import * as T from './three.module.js';
+import {makePortraits} from './detail.js';
 import {shootingHand} from './shooting.js';
 import {signature,teams} from './league.js';
 
@@ -131,15 +132,19 @@ function makeRig(p, material, ink) {
   // Accessories, facial profile and build travel with the player, even
   // when a drill changes his assignment or the coach plays a small lineup.
   const slot=data.pos??p.slot;
-  const skin = color(skinTones[data.skin] || skinTones[1]);
+  // Roster slots and p/r IDs are reused when clubs change. Use the player's
+  // original club and shirt number for both home and visiting portraits.
+  const guard=data.origin===0&&data.no===7, shooter=data.origin===0&&data.no===11;
+  const center=data.origin===0&&data.no===55, portrait=guard||shooter||center;
+  const skin = color(guard?0xf6b38c:shooter?0xe6a07c:center?0x84422e:skinTones[data.skin] || skinTones[1]);
   const skinShade = skin.clone().multiplyScalar(.71);
   const style=appearances[data.id]??data.hair??0;
-  const hair = color(data.id==='p7'||data.id==='s5'?0x59352a:data.id==='p1'?0x4e3029:
+  const hair = color(guard?0x171724:shooter?0x422725:center?0x21171a:data.id==='p7'||data.id==='s5'?0x59352a:data.id==='p1'?0x4e3029:
     (style===2||style===7)&&!team?0x191a25:hairColors[style]||hairColors[0]);
   const navy = 0x101d34, white = 0xfffcf4, red = 0xff351d;
   // Home identity belongs to the selected club even when a new signing
   // wears the kit. Road uniforms keep contrasting dark digits on ivory.
-  const kit=team?data.kit:teams[0]?.kit;
+  const kit=team||p.showcase?data.kit:teams[0]?.kit;
   const uniform=team?white:kit||0xed202a;
   const shadow=team?0xb5bed1:color(uniform).clone().multiplyScalar(.48);
   const trim=team?navy:white;
@@ -166,14 +171,15 @@ function makeRig(p, material, ink) {
     s0:-.67,s1:.32,s2:.23,s3:1,s4:.53,s5:-1,s6:-.17,s7:.05,s8:.22,s9:.79})[data.id]
     ??clamp((role-2)*.39+.18*sin((data.no||0)*3.37),-1,1);
   const broad=build>.38;
-  const clubAccent=team?data.accent||({1:0x39b7ff,2:0xffcc37,3:0xab98ff}[data.id?.[1]]||red):teams[0]?.color||red;
-  const headband=data.id==='s2'||data.id==='p2'||(team && (slot===0||slot===3));
+  const clubAccent=team||p.showcase?data.accent||({1:0x39b7ff,2:0xffcc37,3:0xab98ff}[data.id?.[1]]||red):teams[0]?.color||red;
+  const headband=!portrait&&(data.id==='s2'||data.id==='p2'||(team && (slot===0||slot===3)));
   const phase=((data.no||1)*.477+slot*.611)%3.71;
   function expression(action,time,effort,contact,breath,shout){
     const drive=action==='shoot'||action==='block';
     const cycle=(time+phase)%(3.84+phase*.32);
     const blink=drive?0:clamp(1-Math.abs(cycle-.151)*13);
-    const lid=(action==='defend'?.83:.97)*(1-.88*blink)*(1-.36*contact+.085*effort);
+    const focus=portrait?(guard?.94:shooter?.88:.98)+.09*shout-.065*Number(drive):1;
+    const lid=(action==='defend'?.83:.97)*(1-.88*blink)*(1-.36*contact+.085*effort)*focus;
     eyes.scale.y=lid; eyes.position.y=-.012*headY*(1-lid);
     const exhale=sin(time*(4.47+phase*.116)+phase);
     brows.position.y=(.002*exhale*breath-.0045*contact-.0028*effort+.004*shout)*headY;
@@ -185,6 +191,14 @@ function makeRig(p, material, ink) {
     const gap=.161+open+.53*shout+(.022+.148*breath)*exhale+.218*breath;
     mouth.scale.y=gap;mouth.scale.x=.85+.076*contact+.05*effort;
     mouth.position.y=-.079*headY*(1-gap);
+    if(portrait){
+      brows.rotation.z=(guard?.034:shooter?-.012:0)*(1-contact);
+      brows.position.y+=headY*(.0009*blink-.0017*Number(drive));
+      mouth.rotation.z=(guard?.029:shooter?-.014:0)*(1-shout);
+      mouth.position.z=-.002*headY*(1-gap);
+      mouth.scale.x=.96+.034*contact;
+      mouth.scale.y=gap+.016;
+    }
   }
   function vert(b, c, x,y,z, contour=0) {
     const v = color(c);
@@ -423,7 +437,7 @@ function makeRig(p, material, ink) {
   for(const f of [1,-1]) {
     const unit=f===1?.01035:.0124,y=f===1?.232:.216;
     for(let j=0;j<numbers.length;j++)numeral(f,((j-(numbers.length-1)*.5)*12.2-5)*unit,y,unit,+numbers[j]);
-    const word=team?data.city||({1:'BUSAN',2:'INCHEON',3:'DAEGU'}[data.id?.[1]]||'AWAY'):teams[0]?.city||'SEOUL';
+    const word=team||p.showcase?data.city||({1:'BUSAN',2:'INCHEON',3:'DAEGU'}[data.id?.[1]]||'AWAY'):teams[0]?.city||'SEOUL';
     const surname=data.surname||{
       p0:'KANG',p1:'HAN',p2:'YOON',p3:'KIM',p4:'CARTER',p5:'LEE',p6:'JO',p7:'SHIN',p8:'BAEK',
       s0:'JANG',s1:'REED',s2:'LEE',s3:'MOON',s4:'COLE',s5:'HONG',s6:'NO',s7:'OH',s8:'GO',s9:'LEE',
@@ -451,18 +465,236 @@ function makeRig(p, material, ink) {
   // A different jaw, cheek and eye profile for each position. Layered
   // pigments and catchlights remain visible on the software depth pass.
   const character=sin((data.no+2)*1.63+3*style);
+  const innerEar=skin.clone().multiplyScalar(.49);
+  const lowlight=skin.clone().multiply(color(0xe7b099));
+  const sheen=skin.clone().lerp(color(0xffe8cd),data.skin>3?.225:.418);
+  const catchLight=skin.clone().lerp(color(0xfff8e4),.64);
+
+  // Sculpt the Seoul starters in the same local frame as the stock heads.
+  // No extra meshes or animation tracks. All points deform in the original
+  // eye, iris, brow, lip and perspiration groups, including in replays.
+  function portraitHead(){
+    const ink=0x190f19, lash=0x130f19, iris=center?0x734b3d:shooter?0x995637:0x534259;
+    const umber=skin.clone().multiply(color(0xe0a78d)), plane=skin.clone().multiply(color(0xf0c4ae));
+    const bone=skin.clone().lerp(color(0xffe1c0),center?.16:.35);
+    const lip=skin.clone().multiply(color(0xd58d8d)), edge=skin.clone().multiplyScalar(.34);
+    const cheek=guard?.112:shooter?.119:.122, jaw=guard?.089:shooter?.096:.097;
+    const chin=guard?.037:shooter?.042:.047;
+    const face=[[-.148,0,0,.076],[-.144,chin,.04,.069],[-.133,chin+.017,.065,.05],
+      [-.109,jaw-.012,.084,.033],[-.092,jaw,.093,.023],[-.077,jaw+.007,.099,.019],
+      [-.045,cheek-.003,.108,.011],[-.029,cheek,.112,.006],[-.009,cheek-.002,.108,.004],
+      [.016,cheek-.001,.116,.001],[.057,cheek,.117,-.005],[.096,.103,.109,-.012],
+      [.131,.08,.089,-.016],[.15,.039,.048,-.015],[.156,0,0,-.013]];
+    loft(head,skin,face,28);
+    // Split long strokes into projected segments so they stay flush in
+    // profile and don't disappear as the face curves away from the light.
+    function stroke(b,c,points,s,depth){
+      for(let i=1;i<points.length;i++){
+        const [x,y,h]=points[i-1], [u,v,k]=points[i];
+        stamp(b,face,c,[[x,y],[x,y+h],[u,v+k],[u,v]],s,depth);
+      }
+    }
+    for(const s of [-1,1]){
+      const ear=cheek-.001;
+      loft(head,skin,[[-.061,.005,.006,-.004,s*ear],[-.055,.014,.013,-.005,s*ear],
+        [-.037,.021,.019,-.014,s*(ear+.004)],[-.009,.019,.021,-.015,s*(ear+.01)],
+        [.002,.012,.015,-.013,s*(ear+.008)],[.004,0,0,-.012,s*ear]],9);
+      oval(head,innerEar,s*(ear+.009),-.024,-.001,.013,.022,.011,7,4);
+      oval(head,skin,s*(ear+.005),-.031,.006,.009,.009,.009,6,3);
+      oval(head,bone,s*(ear+.014),-.011,.006,.004,.009,.004,5,2);
+      // Temple, brow saddle, socket and planes around the zygomatic arch.
+      const mark=(c,pts,bias=.0025)=>stamp(head,face,c,pts,s,bias);
+      const lift=guard?(s<0?.0025:0):shooter?.001:.002;
+      mark(plane,[[.014,.012],[.045,.03],[.081,.033],[.094,.019],[.081,-.009],[.038,-.018]],.004);
+      stroke(head,umber,[[.01,.004,.006],[.032,-.009,.025],[.058,-.017,.038],[.083,-.009,.032],[.092,.01,.003]],s,.003);
+      stroke(head,innerEar,[[.016,.001,.001],[.04,.002,.011],[.068,.008,.009],[.086,.011,0]],s,.004);
+      mark(bone,[[.015,.024],[.033,.039],[.049,.043],[.027,.032]]);
+      mark(umber,[[.017,.015],[.004,.034],[.009,.015],[.017,.007]],.004);
+      mark(edge,[[.012,.009],[.006,.025],[.007,.016]],.004);
+      // A controlled asymmetry in Kang's leading eyebrow, a long high
+      // taper for Han, and a fuller low ridge for Carter.
+      const arch=shooter?.029:.026, thick=center?.014:.011;
+      stroke(brows,lash,[[.009,.012,.001],[.016,.006,thick],[.036,.013+lift,thick+.002],
+        [.062,arch+lift-.008,thick],[.077,arch+lift-.006,.007],[.094,.016+lift,0]],s,.006);
+      mark(edge,[[.022,-.002],[.046,.008],[.071,.011],[.041,.004]],.005);
+      const slant=shooter?.004:guard?.001:-.001;
+      const eye=(c,pts,d)=>stamp(eyes,face,c,pts,s,d);
+      eye(lash,[[.016,-.012],[.035,.002],[.057,.006+slant],[.085,.007+slant],[.072,-.008],
+        [.057,-.019],[.039,-.022],[.025,-.019]],.006);
+      eye(0xf7e1d9,[[.02,-.013],[.035,-.005],[.057,-.001+slant],[.071,.0005+slant],
+        [.065,-.01],[.054,-.017],[.038,-.019],[.028,-.017]],.008);
+      eye(0xb5a1a0,[[.025,-.01],[.036,-.004],[.059,-.001+slant],[.067,.001+slant],
+        [.057,-.005+slant],[.037,-.008]],.009);
+      eye(lash,[[.052,.005+slant],[.091,.009+slant],[.068,-.002]],.008);
+      const gaze=(c,pts,d)=>stamp(pupils,face,c,pts,s,d);
+      gaze(lash,[[.033,-.004],[.051,-.001],[.055,-.007],[.053,-.014],
+        [.047,-.019],[.039,-.019],[.033,-.014],[.031,-.009]],.01);
+      gaze(iris,[[.034,-.011],[.051,-.009],[.05,-.015],[.044,-.018],[.038,-.016]],.011);
+      gaze(0x0e0c14,[[.036,-.005],[.049,-.004],[.048,-.012],[.042,-.015],[.037,-.013]],.0118);
+      gaze(0xfffbec,[[.033,-.005],[.0375,-.004],[.037,-.008],[.034,-.008]],.0125);
+      gaze(0xffdfb5,[[.047,-.014],[.052,-.012],[.049,-.016]],.0126);
+      eye(lash,[[.034,-.019],[.051,-.022],[.067,-.014],[.056,-.022]],.007);
+      stroke(head,umber,[[.023,-.024,.004],[.04,-.031,.007],[.062,-.026,.007],[.079,-.013,0]],s,.0035);
+      mark(edge,[[.047,-.029],[.063,-.025],[.077,-.017],[.063,-.023]],.005);
+      mark(bone,[[.067,-.034],[.085,-.025],[.093,-.03],[.083,-.037]],.004);
+      mark(plane,[[.076,-.045],[.096,-.036],[.097,-.047],[.089,-.057]],.003);
+      for(let j=0;j<3;j++)mark(umber,[[.076+.005*j,-.047-.002*j],[.08+.005*j,-.043-.002*j],
+        [.078+.005*j,-.05-.002*j]],.0045);
+      const drop=s===1?.093:.067,bead=s>0?.009:-.055;
+      stamp(sweat,face,innerEar,[[drop,bead+.009],[drop+.004,bead-.011],[drop,bead-.019],[drop-.004,bead-.013]],s,.005);
+      stamp(sweat,face,0xffebce,[[drop,bead+.005],[drop+.002,bead-.011],[drop-.001,bead-.016],[drop-.002,bead-.011]],s,.006);
+    }
+    const wide=center?.021:shooter?.016:.015;
+    loft(head,skin,[[-.061,.005,.007,.116],[-.055,wide,.011,.122],[-.047,wide,.016,.127],
+      [-.04,.012,.016,.128],[-.011,.009,.013,.112],[.016,.006,.007,.111]],10);
+    for(const s of [-1,1]){
+      oval(head,skin,s*wide*.83,-.052,.121,.007,.006,.007,6,3);
+      oval(head,edge,s*wide*.78,-.055,.128,wide*.36,.0022,.003,6,3);
+    }
+    stamp(head,face,bone,[[-.005,-.041],[-.004,-.031],[.002,-.043],[-.004,-.043]],1,.027);
+    // The dark lip seam and teeth scale around the same pivot. Keep
+    // highlights below it so the mouth still reads when barely open.
+    const corner=guard?-.076:-.081;
+    stroke(mouth,0x391725,[[-.039,-.082,.001],[-.027,-.09,.016],[-.011,-.093,.024],
+      [.012,-.094,.024],[.027,-.09,.016],[.039,corner,.001]],1,.005);
+    stamp(mouth,face,0xedcab5,[[-.026,-.078],[-.012,-.072],[.01,-.073],[.027,-.078],[.003,-.077]],1,.0075);
+    stamp(mouth,face,0xaf5657,[[-.02,-.089],[-.008,-.086],[.009,-.086],[.02,-.09],[.003,-.092]],1,.0075);
+    stamp(head,face,lip,[[-.026,-.084],[.028,-.084],[.013,-.092],[-.011,-.092]],1,.0023);
+    stamp(head,face,bone,[[-.016,-.086],[.01,-.087],[.003,-.089],[-.012,-.088]],1,.003);
+    stamp(head,face,innerEar,[[-.021,-.097],[.021,-.096],[.009,-.102],[-.009,-.102]],1,.004);
+    stamp(head,face,ink,[[-.016,-.097],[.016,-.096],[.009,-.099]],1,.005);
+    // Sampling the same cross sections as the skin keeps the beard and
+    // the hairline attached around both temples, even at a grazing angle.
+    function contour(v,a,y,pad){
+      let j=1;
+      while(j<face.length-1&&face[j][0]<y)j++;
+      const [ay,ax,az,ac]=face[j-1],[by,bx,bz,bc]=face[j],t=clamp((y-ay)/(by-ay));
+      v.set((blend(ax,bx,t)+pad)*sin(a),y,blend(ac,bc,t)+(blend(az,bz,t)+pad)*cos(a));
+    }
+    if(center){
+      loft(head,hair,face.slice(0,9),28,0,TAU,0,(v,a,k)=>{
+        const side=smooth((Math.abs(sin(a))-.3)/.7), front=Math.max(0,cos(a));
+        const trim=-.113+side*.091-.028*Math.max(0,-cos(a))-.002*sin(11*a)*front;
+        contour(v,a,Math.min(face[k][0],trim),k===0?0:.0038);
+        v.y-=.0016;
+      });
+      for(const s of [-1,1]){
+        stroke(head,ink,[[.001,-.07,.006],[.012,-.069,.008],[.025,-.072,.008],
+          [.04,-.081,.01],[.047,-.096,.013],[.05,-.112,.01],[.056,-.113,0]],s,.005);
+        for(let j=0;j<17;j++){
+          const x=.0034*j+.003, y=-.11+Math.pow(x/.06,3)*.021+.003*cos(1.71*j);
+          stamp(head,face,j%3?ink:edge,[[x,y],[x+.003,y-.005],[x-.002,y-.011]],s,.006);
+        }
+      }
+    }
+    const cap=[[.083,.119,.115],[.095,.119,.122],[.102,.119,.121],[.116,.116,.116],[.126,.105,.11],
+      [.15,.079,.092,-.013],[.167,.04,.054,-.013],[.171,0,0,-.012]];
+    loft(head,hair,cap,36,0,TAU,0,(v,a,k)=>{
+      if(k<5){
+        const f=cos(a);
+        const base=.004+.082*smooth((f-.39)/.34)-.096*smooth(-f)+.003*sin(7*a);
+        contour(v,a,blend(base,.13,k*.23),k===0?.005:.011);
+      }
+    });
+    if(center){
+      // A staggered, corrugated surface reads as a continuous tight
+      // crop. The smaller ripples break up the rim on the stadium side.
+      const crown=[[.086,.116,.118],[.102,.121,.12],[.124,.118,.118],
+        [.145,.108,.111],[.16,.083,.087],[.173,.05,.054],[.178,0,0]];
+      const rings=[];
+      for(let i=1;i<crown.length;i++)for(let j=0;j<2;j++)
+        rings.push(crown[i-1].map((u,k)=>blend(u,crown[i][k],j/2)));
+      rings.push(crown.at(-1));
+      loft(head,hair,rings,34,0,TAU,0,(v,a,k)=>{
+        const f=cos(a), taper=(1-k/12)**2, peak=k===12;
+        const ripple=.004*cos(15*a+sin(k))*(k%2?1:-1)+.003*cos(9*a-2.6*k)+.0026*sin(7*a-1.7*k);
+        if(!peak){
+          v.y+=ripple*(1-.8*taper)-taper*(.043*smooth((.87-f)/.84)+.043*smooth(-f));
+          v.x+=sin(a)*ripple;
+          v.z+=cos(a)*ripple;
+        }
+        v.z-=.009;
+      });
+      // Only the outward caps of the curls are visible. Orient a fan
+      // along each local normal and bury its rim in the layer beneath.
+      for(const [row,n] of [21,18,13,8].entries())for(let i=0;i<n;i++){
+        const a=TAU*(i+.45*row)/n, f=cos(a), r=sin(a), radius=[.118,.112,.089,.047][row];
+        const y=[.101,.129,.154,.168][row]-.022*(1-f)*(1-row/3)+.004*sin(7.8*a+row);
+        const size=.017+.003*sin(4.7*i+row), tilt=.12+row*.35;
+        const first=pos.length/3;
+        for(let j=0;j<=6;j++){
+          const turn=j*TAU/6+i, depth=j===0?.014:-.004;
+          const dx=j===0?0:size*sin(turn), dy=j===0?0:size*cos(turn);
+          const width=radius+depth*cos(tilt)-dy*sin(tilt);
+          vert(head,hair,r*width+f*dx,y+depth*sin(tilt)+dy*cos(tilt),f*width-r*dx-.01,.06);
+          if(j>0)index.push(first,first+1+j%6,first+j);
+        }
+      }
+    }else portraitLocks();
+  }
+  function portraitLocks(){
+    // Hand-placed tapered sections, from the falling ends back into
+    // the crown. Each glint follows the exact arc of its parent strand.
+    const mid=guard?0x383547:0x603a34,glow=guard?0x726d81:0xa67154;
+    function lock(s,points,shine=false){
+      const rows=points.map(([x,y,z,r])=>[y*.001,r*.001,r*.00088,z*.001,s*x*.001]);
+      loft(head,hair,rows,shine?7:5);
+      if(!shine)return;
+      const point=(i,t)=>{
+        const [y,w,d,z,x]=rows[i];
+        return [x+w*t,y,z+d*(1-.4*Math.abs(t))+.0015];
+      };
+      for(let j=1;j<rows.length-1;j++){
+        const t=j/(rows.length-1);
+        quad(head,j===2?glow:mid,point(j,.1),point(j,.25+t*.15),
+          point(j+1,.25+t*.15),point(j+1,.1));
+      }
+    }
+    for(const s of [-1,1]){
+      // Layered temples and swept nape sit behind the ears.
+      lock(s,[[112,-26,28,0],[113,14,35,8],[112,57,42,12],[98,103,45,15],[72,148,22,12]]);
+      for(let j=0;j<5;j++){
+        const a=1.47+.375*j, x=sin(a),z=cos(a);
+        lock(s,[[111*x,-8+84*z,119*z-12,0],[114*x,29+73*z,112*z-9,13],
+          [114*x,67+37*z,116*z-9,22],[98*x,111+17*z,104*z-12,28],
+          [63*x,150,76*z-14,28],[30*x,164,35*z-12,16]]);
+      }
+      if(shooter){
+        lock(s,[[120,21,65,0],[107,53,86,16],[93,91,85,26],[71,135,74,32],[51,162,47,26],[30,177,19,21],[12,181,-9,8],[0,174,-14,0]],true);
+        lock(s,[[108,3,67,0],[95,32,78,11],[81,72,93,22],[67,116,98,27],[42,155,84,31],[27,174,55,23],[6,165,28,4]],true);
+        lock(s,[[82,14,102,0],[66,41,114,9],[59,78,121,18],[55,111,114,23],[36,143,103,29],[21,155,86,23],[7,149,71,12],[-3,127,68,0]],true);
+        lock(s,[[31,22+6*s,123,0],[43,46,132,7],[48,78,129,12],[42,110,124,15],[24,128,109,18],[11,128,101,13],[2,118,97,10],[0,87,102,0]],true);
+        lock(s,[[137,86,30,0],[115,93,54,12],[90,122,69,21],[64,147,54,22],[31,169,26,14]]);
+      }else{
+        for(let i=0;i<3;i++){
+          const t=i*19;
+          lock(s,[[127-i*5,57+t,55,0],[110-i*6,50+t,73,10],[92-i*5,63+t,89,18],
+            [73-i*5,87+t,94,22],[53-i*8,105+t,85,25],[20,124+t,59,21],[8,132+t,22,10]],i!==1);
+        }
+        lock(s,[[8,76,111,0],[28,90,113,13],[46,110,111,21],[50,130,102,26],
+          [44,151,85,24],[39,168,47,18],[34,176,12,6],[31,172,-5,0]],true);
+      }
+    }
+    if(guard){
+      lock(1,[[25,29,125,0],[39,36,131,6],[49,49,135,10],[52,64,135,12],[48,79,134,13],
+        [37,94,127,16],[16,107,113,14],[4,131,87,7]],true);
+      lock(1,[[29,41,128,0],[43,51,134,4],[46,74,133,7],[34,91,125,8],[18,100,116,5]]);
+      lock(1,[[-12,78,108,3],[-15,111,102,14],[-10,148,85,19],[7,169,60,17],[26,181,36,10],[42,184,22,6],[58,176,8,0]],true);
+      lock(-1,[[17,74,106,0],[38,89,116,12],[60,101,105,19],[80,110,85,16],[105,114,66,9],[128,125,43,0]],true);
+    }
+  }
+
+  if(portrait)portraitHead();
+  else {
   const square=.005+build*.010+.007*character, long=.003-.002*build+.002*character;
   const face=[[-.142-long,.017+.008*build,.018,.071],[-.136-long,.033+square,.054,.053],
     [-.119,.061+square,.081,.03],[-.087,.089+square,.092,.018],
     [-.048,.113,.106,.009],[-.012,.116,.109,.004],
     [.036,.116,.115,-.003],[.089,.105,.105,-.009],[.14,.063,.068,-.007],[.152,0,0,-.011]];
   loft(head,skin,face,20);
-  const inkFace=0x21141d, innerEar=skin.clone().multiplyScalar(.49);
-  const lowlight=skin.clone().multiply(color(0xe7b099));
-  const sheen=skin.clone().lerp(color(0xffe8cd),data.skin>3?.225:.418);
+  const inkFace=0x21141d;
   const brow=.0065*sin(data.no*.67)+.001*build, iris=[0x344664,0x835239,0x362e3b,0x523426,0x684737][slot]||0x463528;
   const narrow=.0036*cos(data.no*1.72)-.0013*build;
-  const catchLight=skin.clone().lerp(color(0xfff8e4),.64);
   for(const s of [-1,1]){
     oval(head,skin,s*.115,-.027,-.009,.019,.034,.019,6,3);
     oval(head,innerEar,s*.121,-.023,.001,.01,.019,.009,5,3);
@@ -729,6 +961,8 @@ function makeRig(p, material, ink) {
     stamp(head,ribbon,team?white:red,[[-.009,.056],[.009,.059],[-.003,.051]],1,.003);
   }
 
+  }
+
   // Shorts are split at the hips, so the hems move with the thighs.
   loft(torso,uniform,[[-.115,.191,.108],[-.069,.213,.14],[.013,.205,.139],[.082,.19,.135],[.094,.185,.124]],16);
   loft(torso,shadow,[[.05,.203,.14],[.086,.194,.138]],16);
@@ -878,7 +1112,7 @@ function makeRig(p, material, ink) {
     crown=Math.max(crown,pos[i+1]);chin=Math.min(chin,pos[i+1]);
   }
   const headY=(broad?.246:.245)/(crown-chin);
-  const headX=headY*(.966+.031*character-.012*build);
+  const headX=headY*(guard?.949:shooter?.967:center?.983:.966+.031*character-.012*build);
   // Width is part of the athlete's identity, even at a different position.
   const frame=.997+.073*build, muscleScale=.965+.103*build;
   const sockets=.187+.012*build, hipWidth=.099+.004*build;
@@ -888,9 +1122,9 @@ function makeRig(p, material, ink) {
     if(b===head.key||b===eyes.key||b===mouth.key||(b>=21&&b<=23)){
       // Narrow, angular eye apertures, longer jaw and brow-to-chin line.
       const eye=b===eyes.key||b===pupils.key;
-      const jaw=clamp((-y-.072)/.067);
-      pos[i]=x*headX*(1+(.023+.056*build)*jaw+(eye?.045*character:0));
-      pos[i+1]=headY*(eye?-.011+(y+.011)*(.739+.043*character-.041*build):y);
+      const jaw=portrait?0:clamp((-y-.072)/.067);
+      pos[i]=x*headX*(1+(.023+.056*build)*jaw+(eye&&!portrait?.045*character:0));
+      pos[i+1]=headY*(eye?-.011+(y+.011)*(portrait?.808:.739+.043*character-.041*build):y);
       pos[i+2]=(z+(eye?.001:0))*headY*.97;
       paint[v/2+1]*=.84;
     }else if(b===torso.key){
@@ -2680,6 +2914,7 @@ function softShadows() {
 
 export function makeAthletes(scene) {
   const rigs=[], basket=basketball(), shadows=softShadows();
+  const portraits=makePortraits(rigs);
   const material=celMaterial(), ink=celMaterial(true);
   scene.add(basket, shadows);
   const matrix=new T.Matrix4();
@@ -2688,6 +2923,7 @@ export function makeAthletes(scene) {
     shadows.setMatrixAt(shadows.count++,matrix);
   }
   function removeRig(r) {
+    portraits.detach(r);
     scene.remove(r.mesh);
     r.mesh.skeleton.dispose();
     r.silhouette.dispose();
@@ -2708,11 +2944,14 @@ export function makeAthletes(scene) {
     for(let i=0;i<players.length;i++) {
       const p=players[i];
       // A reset can keep the same athlete ID in another team's colors.
-      const kit=p.team?p.data.kit:teams[0]?.kit;
-      if(!rigs[i]||rigs[i].id!==p.data.id||rigs[i].kit!==kit||rigs[i].team!==p.team){
+      const kit=p.team||p.showcase?p.data.kit:teams[0]?.kit;
+      if(!rigs[i]||rigs[i].id!==p.data.id||rigs[i].origin!==p.data.origin||rigs[i].no!==p.data.no||rigs[i].kit!==kit||rigs[i].team!==p.team){
         if(rigs[i]) removeRig(rigs[i]);
         const r = rigs[i] = makeRig(p,material,ink);
         r.mesh.boundingSphere=new T.Sphere(vec(0,1,0),1.7);
+        r.origin=p.data.origin;r.no=p.data.no;
+        r.mesh.userData.showcase=!!p.showcase;
+        portraits.register(r);
         scene.add(r.mesh);
       }
       rigs[i].mesh.visible=!p.practiceHidden;
@@ -2737,5 +2976,17 @@ export function makeAthletes(scene) {
   function resetPose(){
     for(const r of rigs)r.ready=false;
   }
-  return {update,resetPose,headAt(index,out){return rigs[index]?.head.getWorldPosition(out)}};
+  function dispose(){
+    while(rigs.length)removeRig(rigs.pop());
+    portraits.dispose();
+    material.dispose();ink.dispose();
+    for(const object of [shadows,basket]){
+      scene.remove(object);
+      object.traverse(child=>{
+        if(child.isInstancedMesh)child.dispose();
+        child.material?.uniforms?.panel?.value?.dispose();child.geometry?.dispose();child.material?.map?.dispose();child.material?.dispose();
+      });
+    }
+  }
+  return {update,resetPose,dispose,detail:portraits.update,headAt(index,out){return rigs[index]?.head.getWorldPosition(out)}};
 }

@@ -1,7 +1,7 @@
 import {franchises,teamFive,positions,tactics,selectClub} from './league.js';
 import {crest,icon} from './marks.js';
 import {drawCrest} from './insignia.js';
-import {openPreferences} from './preferences.js?fb=7.3.1';
+import {openPreferences} from './preferences.js?fb=8.0';
 import {records,emptySlot,erase,openCareer,ChangedRecord} from './careers.js';
 
 const $=k=>document.getElementById(k),panel=$('instructions');
@@ -104,6 +104,18 @@ $('confirmDelete').onclick=()=>{
  }catch(e){closeDialogs();refresh();report(failure(e))}
 };
 $('openPreferences').onclick=openPreferences;
+document.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-showcase]');
+ if(!button||button.disabled||entering&&button.id==='showFaces')return;
+ button.setAttribute('aria-busy','true');
+ try{
+   const {openShowcase}=await import('./showcase.js');
+   if(button.isConnected&&button.getClientRects().length)openShowcase(+button.dataset.showcase);
+ }catch{
+   if(button.id==='showFaces')report('선수 화면을 열 수 없습니다. 연결 후 다시 시도해 주세요.');
+   else {const label=button.innerHTML;button.textContent='다시 시도';setTimeout(()=>button.innerHTML=label,2400)}
+ }finally{button.removeAttribute('aria-busy')}
+});
 $('resumeClub').onclick=()=>{if(recent)start(recent)};
 choices.innerHTML=franchises.map(t=>'<button data-club="'+t.key+'" style="--team:'+t.color+'">'+
  '<i class="checkMark">'+icon('check',16)+'</i>'+crest(t.key,85)+'<b>'+t.name+'</b><small>'+t.city+' '+t.nick+'</small>'+
@@ -146,6 +158,10 @@ window.addEventListener('storage',e=>{if(!entering&&(!e.key||e.key.startsWith('f
 window.addEventListener('pageshow',e=>{if(!entering&&e.persisted)refresh()});
 refresh();choice=recent?.team??0;
 if(location.hash==='#clubs')changeScreen(true);
+if(location.hash==='#players'){
+ history.replaceState(history.state,'',location.pathname+location.search);
+ $('showFaces').click();
+}
 function failure(e){
  return e instanceof ChangedRecord?'다른 탭에서 기록이 바뀌었습니다. 다시 선택해 주세요.':
    e.name==='QuotaExceededError'?'저장 공간이 부족합니다. 기존 기록은 유지됩니다.':
@@ -159,7 +175,7 @@ async function start(slot,restart=false){
  entering=true;$('lobby').setAttribute('aria-busy','true');report('선수단을 준비하고 있습니다',0);
  try{
    selectClub(slot.team);
-   const {boot}=await import('./app.js?fb=7.3.1');
+   const {boot}=await import('./app.js?fb=8.0');
    $('app').hidden=false;
    document.documentElement.style.setProperty('--team-color',franchises[slot.team].color);
    await boot();

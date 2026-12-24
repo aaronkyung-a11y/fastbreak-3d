@@ -551,6 +551,7 @@ export function makeFallback(canvas,fans){
     const sideline=camera.position.z>=-8.1||camera.position.y>=3.35;
     if(sideline)benches.update(game,time);
     prev=time; scene.updateMatrixWorld(true);
+    actors.detail(camera,false,true);
     raster.begin(camera,b.practiceHidden?null:basket,width,height,dpr);
     const queue=[],foreground=[],rigs=new Map();
     for(const mesh of scene.children)if(mesh.isSkinnedMesh)rigs.set(mesh.name,mesh);
